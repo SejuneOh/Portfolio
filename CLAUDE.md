@@ -61,10 +61,3 @@ Obsidian 자료에서 블로그 초안을 자동 생성하는 앞 단계. 상세
 3. `node automation/publish-articles.mjs` — `ready-to-publish` 노트는 frontmatter 대로, `content/articles/` 의 `needs-review` 초안은 Published=false 로 Notion 에 올린다(중복은 자동 skip).
 4. 원장(`published-articles.json`/`generated-articles.json`)·초안이 바뀌었으면 `SejuneOh/Portfolio` 작업 브랜치에 커밋·푸시.
 5. 생성/발행/스킵/실패 요약을 보고. 새 생성·발행이 모두 0건이면 조용히 종료. 단 **exit 3(Obsidian 부재)** 는 조용히 종료 대상이 아니다 — 소스를 확인 못 한 상태이므로 반드시 보고하고 재실행한다.
-
-## 이력서 최근 성과 (`/resume`)
-
-- 데이터: `content/resume/highlights.json` 의 `items`. 각 항목은 `id`, `quarter`(YYYY-Qn), `title`, `bullets`, `status`(`draft`|`approved`), `source`.
-- 이력서 경력 섹션의 "최근 성과" 블록은 `status: "approved"` 항목만 그린다. 승인된 항목이 없으면 블록이 보이지 않는다.
-- 예약 작업은 `SejuneOh/career-vault` 의 분기 요약(`highlights/YYYY-Qn.md`)에서 항목을 만들어 `draft` 로만 넣는다. 이미 `approved` 인 항목은 건드리지 않는다.
-- 승인: 사람이 내용을 확인하고 `status` 를 `approved` 로 바꾼 뒤 main 에 병합하면 배포된다.

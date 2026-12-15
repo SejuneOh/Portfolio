@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { Fraunces, Instrument_Sans, JetBrains_Mono } from "next/font/google"
+import { approvedHighlights } from "../lib/resumeHighlights"
 
 // 이력서 고유 서체 — next/font로 로드(렌더블로킹 <link> 제거, no-page-custom-font 해소).
 const fraunces = Fraunces({ subsets: ["latin"], weight: ["400", "600", "700"], style: ["normal", "italic"], variable: "--font-fraunces", display: "swap" })
@@ -16,6 +17,7 @@ const jbMono = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500", "700"
  * - PDF 다운로드 = 브라우저 인쇄(A4 최적화 print CSS)
  */
 export default function ResumeDoc() {
+  const highlights = approvedHighlights()
   return (
     <>
 
@@ -189,6 +191,20 @@ export default function ResumeDoc() {
                   <li>이후 SaaS 랜딩 기능·인도 지역 언어 i18n·Redis/ISR 캐싱 등 프론트엔드 병행</li>
                 </ul>
               </div>
+
+              {highlights.length > 0 && (
+                <div className="proj">
+                  <div className="proj-name">최근 성과</div>
+                  <ul>
+                    {highlights.map((h) => (
+                      <li key={h.id}>
+                        <b>{h.title}</b> <span className="pwhen">· {h.quarter}</span>
+                        {h.bullets.length > 0 && <> — {h.bullets.join(" · ")}</>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
               <div className="job" style={{ marginTop: 34 }}>
                 <div className="job-top">

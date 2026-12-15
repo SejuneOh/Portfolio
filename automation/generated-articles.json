@@ -58,6 +58,24 @@
       "draftPath": "content/articles/github-app-installation-token-stateless.md",
       "generatedAt": "2026-08-14T00:00:00Z",
       "status": "needs-review"
+    },
+    {
+      "sourcePath": "knowledge/github-out-of-date-head.md",
+      "sourceHash": "4891817f317d",
+      "slug": "github-pr-out-of-date-head-merge-blocked",
+      "draftPath": "content/articles/github-pr-out-of-date-head-merge-blocked.md",
+      "generatedAt": "2026-12-15T08:05:00Z",
+      "status": "needs-review",
+      "selection": "fallback"
+    },
+    {
+      "sourcePath": "knowledge/ef-core-multi-schema-single-dbcontext.md",
+      "sourceHash": "b826ce9ee88a",
+      "slug": "ef-core-multi-schema-single-dbcontext",
+      "draftPath": "content/articles/ef-core-multi-schema-single-dbcontext.md",
+      "generatedAt": "2026-12-15T08:05:00Z",
+      "status": "needs-review",
+      "selection": "fallback"
     }
   ]
 }

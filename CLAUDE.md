@@ -52,6 +52,7 @@ Obsidian 자료에서 블로그 초안을 자동 생성하는 앞 단계. 상세
   node automation/publish-articles.mjs             # 실제 발행 + ledger 갱신
   ```
   필요 env: `NOTION_TOKEN`, `NOTION_BLOG_DB` (이 실행 환경에 설정돼 있음). 선택: `OBSIDIAN_DIR`(기본 `/workspace/obsidian_claude`).
+- **기존 글 목록**: `node automation/list-notion-posts.mjs` 는 Notion Blog DB 의 글(비공개 초안 포함)을 `slug·title·summary·published` JSON 으로 출력한다. 관리자 화면이나 Notion 에서 직접 쓴 글은 원장에 없으므로, 새 초안의 주제가 겹치는지 볼 때 이 목록과 비교한다.
 
 ### 매일 실행 절차 (daily routine)
 

@@ -1,29 +1,4 @@
 {
   "version": 1,
-  "items": [
-    {
-      "id": "2026-Q4-1",
-      "quarter": "2026-Q4",
-      "title": "AI 글 생성 파이프라인 비용 절감",
-      "bullets": ["에이전트 실행 구조를 작업 단위 실행으로 재설계해 AI 글 생성 비용을 글당 60~70%대 절감"],
-      "status": "draft",
-      "source": "career-vault highlights/2026-Q4.md"
-    },
-    {
-      "id": "2026-Q4-2",
-      "quarter": "2026-Q4",
-      "title": "레거시 서비스 안전 폐기",
-      "bullets": ["백업 검증과 복원 리허설을 거친 단계적 절차로 Azure 기반 레거시 서비스의 코드와 클라우드 리소스를 폐기"],
-      "status": "draft",
-      "source": "career-vault highlights/2026-Q4.md"
-    },
-    {
-      "id": "2026-Q4-3",
-      "quarter": "2026-Q4",
-      "title": "생성 작업자 설정 중앙화와 확장",
-      "bullets": ["PostgreSQL 기반 작업자 설정 중앙화와 다중 LLM 실행기 도입으로 생성 파이프라인 확장"],
-      "status": "draft",
-      "source": "career-vault highlights/2026-Q4.md"
-    }
-  ]
+  "items": []
 }

@@ -95,9 +95,10 @@ const joinCells = (...cells: (string | undefined)[]) => {
   return out.join(" | ")
 }
 
-export function encodeResume(data: ResumeData): ResumeTextForm {
+/** 경력 글상자 형식. 관리 화면의 경력 편집기가 숨은 입력값을 만들 때도 쓴다. */
+export function encodeCareer(entries: ResumeData["career"]): string {
   const career: string[] = []
-  for (const e of data.career) {
+  for (const e of entries) {
     if (e.kind === "job") {
       career.push(`## ${joinCells(e.org, e.when, e.role)}`)
       continue
@@ -105,11 +106,14 @@ export function encodeResume(data: ResumeData): ResumeTextForm {
     career.push(`# ${joinCells(`${e.star ? "◆ " : ""}${e.name}`, e.when, e.desc)}`)
     for (const b of e.bullets) career.push(`- ${joinCells(b.year, b.text)}`)
   }
+  return career.join("\n")
+}
 
+export function encodeResume(data: ResumeData): ResumeTextForm {
   return {
     contacts: data.header.contacts.map((c) => joinCells(c.text, c.href)).join("\n"),
     skills: data.skills.map((s) => joinCells(s.group, s.primary, s.also)).join("\n"),
-    career: career.join("\n"),
+    career: encodeCareer(data.career),
     side: data.side.join("\n"),
     education: data.education.map((e) => joinCells(e.name, e.meta, e.desc)).join("\n"),
   }

@@ -24,6 +24,9 @@ EF Core는 한 DbContext 안에서 여러 스키마의 테이블을 자유롭게
 `IEntityTypeConfiguration`의 `Configure` 안에서 `builder.ToTable("테이블", "스키마")`를 호출하면 그 엔티티는 해당 스키마의 테이블에 매핑된다.
 
 ```csharp
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
 public sealed class OrderRecord
 {
     public required string OrderNo { get; set; }
@@ -40,7 +43,27 @@ public sealed class OrderRecordConfig : IEntityTypeConfiguration<OrderRecord>
 }
 ```
 
-배송 엔티티도 같은 방식으로 `ToTable("Shipments", "shipping")`을 주면 된다. 남은 일은 두 설정을 한 컨텍스트에 등록하는 것뿐이다.
+배송 엔티티도 같은 방식으로 `shipping` 스키마를 지정한다.
+
+```csharp
+public sealed class ShipmentRecord
+{
+    public int Id { get; set; }
+    public required string OrderNo { get; set; }
+    public required string Carrier { get; set; }
+}
+
+public sealed class ShipmentRecordConfig : IEntityTypeConfiguration<ShipmentRecord>
+{
+    public void Configure(EntityTypeBuilder<ShipmentRecord> b)
+    {
+        b.ToTable("Shipments", "shipping");
+        b.HasKey(s => s.Id);
+    }
+}
+```
+
+남은 일은 두 설정을 한 컨텍스트에 등록하는 것뿐이다.
 
 ```csharp
 public sealed class ImportDbContext(DbContextOptions<ImportDbContext> options)
@@ -67,13 +90,16 @@ public sealed class ImportDbContext(DbContextOptions<ImportDbContext> options)
 가장 큰 이득은 트랜잭션 경계다. 서로 다른 스키마의 두 테이블에 함께 들어가야 하는 행을 트랜잭션 하나로 묶을 수 있다.
 
 ```csharp
-public async Task SaveAsync(OrderRecord order, ShipmentRecord shipment, CancellationToken ct = default)
+public sealed class OrderImporter(ImportDbContext db)
 {
-    await using var tx = await db.Database.BeginTransactionAsync(ct);
-    db.Orders.Add(order);       // sales.Orders
-    db.Shipments.Add(shipment); // shipping.Shipments
-    await db.SaveChangesAsync(ct);
-    await tx.CommitAsync(ct);
+    public async Task SaveAsync(OrderRecord order, ShipmentRecord shipment, CancellationToken ct = default)
+    {
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        db.Orders.Add(order);       // sales.Orders
+        db.Shipments.Add(shipment); // shipping.Shipments
+        await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+    }
 }
 ```
 

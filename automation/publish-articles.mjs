@@ -41,6 +41,10 @@ const BLOG_DB = process.env.NOTION_BLOG_DB
 const NOTION_API = "https://api.notion.com/v1"
 const NOTION_VERSION = "2022-06-28"
 const READY_TAG = "status/ready-to-publish"
+// AI 초안. content/articles/ 에서만 받아 Notion 에 항상 Published=false 로 올린다.
+// 공개 여부는 사람이 /admin/blog 의 "발행" 버튼으로 정한다.
+const REVIEW_TAG = "status/needs-review"
+const ARTICLES_BASE = REPO_ROOT
 
 // ── Notion Blog DB 속성명 (lib/postsData.ts 의 BLOG_PROPS 와 반드시 일치) ──
 const BLOG_PROPS = {
@@ -96,8 +100,11 @@ function parseNote(raw) {
 }
 
 function stripQuotes(s) {
-  if (s.length >= 2 && ((s[0] === '"' && s.endsWith('"')) || (s[0] === "'" && s.endsWith("'")))) {
-    return s.slice(1, -1)
+  if (s.length >= 2 && s[0] === '"' && s.endsWith('"')) {
+    return s.slice(1, -1).replace(/\\(["\\])/g, "$1")
+  }
+  if (s.length >= 2 && s[0] === "'" && s.endsWith("'")) {
+    return s.slice(1, -1).replace(/''/g, "'")
   }
   return s
 }
@@ -285,7 +292,9 @@ async function main() {
   const candidates = []
   for (const { file, base } of files) {
     const { fm, tags, body } = parseNote(fs.readFileSync(file, "utf8"))
-    if (!tags.includes(READY_TAG)) continue
+    const ready = tags.includes(READY_TAG)
+    const draft = !ready && tags.includes(REVIEW_TAG) && base === ARTICLES_BASE
+    if (!ready && !draft) continue
     const slug = fm.notion_slug || ""
     const title = fm.notion_title || ""
     if (!slug || !title) {
@@ -300,12 +309,14 @@ async function main() {
       category: fm.notion_category || "",
       tags: (fm.notion_tags || "").split(",").map((t) => t.trim()).filter(Boolean),
       summary: fm.notion_summary || "",
-      published: String(fm.notion_published).toLowerCase() === "true",
+      published: draft ? false : String(fm.notion_published).toLowerCase() === "true",
+      draft,
       body,
     })
   }
 
-  console.log(`\n발행 후보 (ready-to-publish): ${candidates.length}건`)
+  const draftCount = candidates.filter((a) => a.draft).length
+  console.log(`\n발행 후보: ${candidates.length}건 (ready-to-publish ${candidates.length - draftCount}, 비공개 초안 ${draftCount})`)
   const results = { published: [], skipped: [], failed: [] }
 
   for (const a of candidates) {
@@ -350,6 +361,7 @@ async function main() {
         title: a.title,
         notionPageId: id,
         publishedAt: new Date().toISOString(),
+        ...(a.draft ? { uploadedAs: "draft" } : {}),
       })
       ledgerSlugs.add(a.slug)
       results.published.push({ ...a, notionPageId: id })
@@ -365,7 +377,7 @@ async function main() {
   console.log(`\n${tag}결과 요약`)
   console.log(`  ✔ 발행: ${results.published.length}`)
   for (const a of results.published) {
-    console.log(`     - ${a.slug}  (${a.title})  published=${a.published}  page=${a.notionPageId}`)
+    console.log(`     - ${a.slug}  (${a.title})  published=${a.published}${a.draft ? "  [비공개 초안]" : ""}  page=${a.notionPageId}`)
   }
   console.log(`  ⏭ 스킵(중복): ${results.skipped.length}`)
   for (const a of results.skipped) console.log(`     - ${a.slug}  (${a.reason})`)

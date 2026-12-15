@@ -20,9 +20,9 @@ Obsidian 자료 소스에서 블로그 아티클 **초안**을 자동 생성하�
 | --- | --- |
 | 선정 신호 | Obsidian 노트에 **`article-candidate`** 태그를 사람이 붙인다(opt-in). `status/article-candidate` 표기도 허용. |
 | 생성 대상 범위 | `decisions/` + `knowledge/` 두 폴더만. |
-| 검토 게이트 | 생성물은 초안(draft)으로만 나오고, 사람 검토·승인 후에만 발행. |
+| 검토 게이트 | 생성물은 Notion 에 비공개(Published=false) 초안으로만 올라간다. 공개는 사람이 `/admin/blog` 의 "발행" 버튼으로 한다. |
 | 초안 저장 위치 | **Portfolio 저장소** `content/articles/<slug>.md` (Obsidian은 참조 전용이라 역기입 금지). |
-| 발행 상태 | 생성 시 `notion_published: false` + `status/needs-review`. 사람이 승인 시 `status/ready-to-publish`(+필요 시 published:true)로 승격. |
+| 발행 상태 | 생성 시 `notion_published: false` + `status/needs-review`. 발행 스크립트가 Notion 에 Published=false 로 올린다. 승인은 `/admin/blog` 에서 한다(파일 수정 불필요). |
 
 ## ① 선정 (candidate 탐색)
 
@@ -43,7 +43,7 @@ Obsidian 자료 소스에서 블로그 아티클 **초안**을 자동 생성하�
 ---
 tags:
   - type/blog-post
-  - status/needs-review        # 검토 전. 승인 시 status/ready-to-publish 로 교체
+  - status/needs-review        # Notion 에 비공개 초안으로 올라감. 승인은 /admin/blog
 notion_title: <제목>
 notion_slug: <ascii-kebab-slug>
 notion_date: <YYYY-MM-DD>       # 생성일
@@ -156,9 +156,10 @@ generated_at: <ISO8601>
 
 ## ③ 검토 게이트
 
-- 생성 초안은 `content/articles/` 에 커밋되어 git diff/PR 로 검토 가능.
-- 사람이 내용을 확인·수정한 뒤 발행하려면: frontmatter의 `status/needs-review` → **`status/ready-to-publish`** 로 바꾸고, 공개하려면 `notion_published: true` 로 설정.
-- 승인 전에는 절대 발행되지 않는다(발행 파이프라인이 `status/ready-to-publish` 만 집기 때문).
+- 생성 초안은 `content/articles/` 에 커밋되고, 같은 실행의 발행 단계에서 Notion Blog DB 에 **Published=false** 로 올라간다. 공개 블로그는 Published=true 글만 보여 주므로 방문자에게는 보이지 않는다.
+- 사람은 `/admin/blog` 에서 초안을 확인하고 "수정" 으로 고친 뒤 "발행" 을 누른다. 반려는 "삭제"(Notion 아카이브).
+- 업로드한 초안은 `published-articles.json` 에 `uploadedAs: "draft"` 로 기록되어 다시 올라가지 않는다. 이후 수정·공개는 Notion 쪽이 원본이다.
+- Obsidian `blog/` 의 `needs-review` 노트는 올리지 않는다. 사람이 쓴 글은 지금처럼 `status/ready-to-publish` 로 바꿔야 발행된다.
 
 ## ④ 발행 (기존 파이프라인 재사용)
 

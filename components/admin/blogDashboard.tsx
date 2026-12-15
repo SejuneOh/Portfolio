@@ -20,7 +20,7 @@ function Tile({
         emphasis ? "border-lime/60" : "border-line"
       }`}
     >
-      <p className="eyebrow text-muted">{label}</p>
+      <p className="text-xs font-medium text-muted">{label}</p>
       <p className={`proof mt-2 ${emphasis ? "text-lime" : "text-fg"}`}>{value}</p>
       {sub && <p className="mt-1.5 text-xs text-muted">{sub}</p>}
     </div>
@@ -39,7 +39,7 @@ function MonthlyChart({ monthly }: { monthly: BlogStats["monthly"] }) {
   const max = Math.max(1, ...monthly.map((m) => m.total))
   const ticks = max <= 4 ? Array.from({ length: max + 1 }, (_, i) => i) : [0, Math.ceil(max / 2), max]
   const slot = (W - padL) / monthly.length
-  const barW = Math.min(28, slot - 10)
+  const barW = Math.min(18, slot - 12)
   const y = (v: number) => H - padB - (v / max) * (H - padB - padT)
   const r = 4
 

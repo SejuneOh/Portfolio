@@ -20,7 +20,7 @@ export default async function AdminResume() {
   const { data, source } = await getResume(true)
 
   return (
-    <main className="mx-auto max-w-[820px] px-6 py-16">
+    <main className="mx-auto max-w-[1480px] px-6 py-16">
       <Link href="/admin" className="font-mono text-xs text-muted hover:text-accent">
         ← Admin
       </Link>

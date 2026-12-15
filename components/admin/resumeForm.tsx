@@ -1,13 +1,17 @@
 "use client"
 
-import { useState } from "react"
+import { useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 
 import { saveResumeAction } from "../../app/admin/resume/actions"
 import type { ResumeData } from "../../lib/resumeData"
+import { formToResume, type ResumeFormResult } from "../../lib/resumeFormData"
+import { checkResumeRules } from "../../lib/resumeRules"
 import { encodeResume } from "../../lib/resumeText"
+import CareerEditor from "./careerEditor"
 import { Field, fieldCls, labelCls } from "./formFields"
+import ResumePreview from "./resumePreview"
 import { useToast } from "./toast"
 
 /*
@@ -21,14 +25,11 @@ import { useToast } from "./toast"
 
   **여는 것** — 머리말·지표 3개·핵심 역량·경력·사이드·학력의 글자.
 
-  ## 왜 반복되는 부분이 글상자인가
+  ## 편집과 미리보기
 
-  스킬 6행, 경력의 3단 중첩, 학력 3항목을 전부 개별 칸으로 만들면 칸이 백 개 넘게 생기고
-  행 추가·삭제 버튼까지 붙어야 한다. 한 줄이 한 항목인 글상자를 쓰면 줄을 지우면 항목이
-  사라지고 줄을 더하면 생긴다. 문법과 파싱은 lib/resumeText.ts 에 있고 **줄 번호와 함께**
-  문제를 돌려준다.
-
-  지표 띠만 개별 칸이다 — 값·앞·뒤가 섞여 한 줄로 적으면 규칙이 마술처럼 된다.
+  경력은 칸으로 편집하고(CareerEditor), 나머지 반복 항목은 한 줄이 한 항목인 글상자다.
+  입력할 때마다 저장 액션과 같은 변환(formToResume)과 규칙 검사(checkResumeRules)를 돌려
+  오른쪽에 실제 이력서 컴포넌트로 그린다. 저장 전에 결과와 규칙 위반을 볼 수 있다.
 */
 
 const HELP = "font-normal normal-case tracking-normal text-muted/80"
@@ -64,210 +65,283 @@ function Area({
   )
 }
 
+function Section({ id, title, hint, children }: { id: string; title: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <section id={id} className="scroll-mt-6 rounded-xl border border-line bg-surface/40 p-5">
+      <div className="mb-4 flex items-baseline justify-between gap-3">
+        <h2 className="text-base font-semibold text-fg">{title}</h2>
+        {hint && <span className="text-xs text-muted">{hint}</span>}
+      </div>
+      <div className="grid gap-4">{children}</div>
+    </section>
+  )
+}
+
+const SECTIONS = [
+  ["sec-header", "머리말"],
+  ["sec-metrics", "지표"],
+  ["sec-skills", "핵심 역량"],
+  ["sec-career", "경력"],
+  ["sec-etc", "사이드 · 학력"],
+] as const
+
 export default function ResumeForm({ data, source }: { data: ResumeData; source: string }) {
   const router = useRouter()
   const { show, node } = useToast()
+  const formRef = useRef<HTMLFormElement>(null)
   const [saving, setSaving] = useState(false)
+  const [pane, setPane] = useState<"edit" | "preview">("edit")
   /*
     막지는 않지만 알릴 것 (#262 4단계). 토스트는 사라지므로 분량 경고처럼 **읽고 판단할**
-    내용은 화면에 남긴다. 저장은 이미 끝났으니 지우는 버튼은 두지 않는다 — 다음 저장 때
-    다시 계산된다.
+    내용은 화면에 남긴다.
   */
-  const [warnings, setWarnings] = useState<string[]>([])
+  const [savedWarnings, setSavedWarnings] = useState<string[]>([])
+  /*
+    미리보기 상태. 읽을 수 없는 입력(칸이 너무 많은 줄 등)일 때도 미리보기가 사라지지 않게
+    마지막으로 읽을 수 있던 내용(lastGood)을 따로 둔다.
+  */
+  const [view, setView] = useState<{ parsed: ResumeFormResult; lastGood: ResumeData }>(() => ({
+    parsed: { ok: true, data },
+    lastGood: data,
+  }))
   const text = encodeResume(data)
+
+  function refresh(form: HTMLFormElement) {
+    const r = formToResume(new FormData(form))
+    setView((v) => ({ parsed: r, lastGood: r.ok ? r.data : v.lastGood }))
+  }
+  // 경력 편집기는 숨은 입력값을 바꾸므로 input 이벤트가 오지 않는다. 다시 그려진 다음 프레임에 읽는다.
+  const refreshAfterPaint = () =>
+    requestAnimationFrame(() => {
+      if (formRef.current) refresh(formRef.current)
+    })
+
+  const parsed = view.parsed
+  const report = useMemo(() => (parsed.ok ? checkResumeRules(parsed.data) : null), [parsed])
+  const problems = parsed.ok ? [] : parsed.problems
+  const blocking = problems.length + (report?.errors.length ?? 0)
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (saving) return
+    if (blocking > 0) {
+      show("error", `저장 전에 고칠 것이 ${blocking}건 있습니다. 오른쪽 검사 결과를 보세요.`)
+      setPane("preview")
+      return
+    }
     const formData = new FormData(e.currentTarget)
     setSaving(true)
     try {
       const res = await saveResumeAction(formData)
-      setWarnings(res.warnings ?? [])
+      setSavedWarnings(res.warnings ?? [])
       show(res.ok ? "success" : "error", res.message || "저장에 실패했습니다.")
       if (res.ok) router.refresh()
     } catch {
-      // 앞선 저장의 경고를 지운다. 남겨 두면 실패 토스트 위에 "저장됐습니다" 가 붙어
-      // 일어나지 않은 저장을 설명한다 (검사 지적).
-      setWarnings([])
-      show(
-        "error",
-        "저장에 실패했습니다. 시간 초과 또는 네트워크 오류일 수 있어요. 잠시 후 다시 시도해주세요."
-      )
+      setSavedWarnings([])
+      show("error", "저장에 실패했습니다. 시간 초과 또는 네트워크 오류일 수 있어요. 잠시 후 다시 시도해주세요.")
     }
     setSaving(false)
   }
 
+  const warnings = report?.warnings ?? []
+
   return (
     <div className="relative">
-      {/*
-        지금 무엇을 고치고 있는지 알려 준다. 폴백 상태에서 저장하면 코드 폴백 내용이
-        Notion 으로 올라가는 셈이라, 그 사실을 모르고 저장하면 놀라게 된다.
-      */}
-      <p className="mb-4 rounded-md border border-line px-3 py-2 text-xs text-muted">
+      <p className="mb-5 rounded-md border border-line px-3 py-2 text-xs text-muted">
         {source === "notion"
           ? "Notion 에서 읽은 내용입니다. 저장하면 Notion 이 갱신되고 화면이 즉시 반영됩니다."
           : `아직 Notion 에서 읽지 못했습니다 (${source}). 아래는 코드 폴백 내용이며, 저장하면 이 내용이 Notion 에 처음 기록됩니다.`}
       </p>
 
-      {warnings.length > 0 && (
-        <div className="mb-4 rounded-md border border-line p-3">
-          <p className="text-xs font-semibold text-ink">
-            저장됐습니다. 다만 확인할 것이 {warnings.length}건 있습니다
-          </p>
-          {/*
-            키를 순번으로 잡는다. 경고 문구가 같아지는 경우가 있어서(이름이 빈 프로젝트가
-            둘이면 라벨이 같아진다) 문구를 키로 쓰면 한 줄이 사라진다 — 검사 지적이다.
-            라벨에 순번을 넣어 그 원인 자체도 없앴지만, 키는 순번이 맞다.
-          */}
-          <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-muted">
-            {warnings.map((w, i) => (
-              <li key={i}>· {w}</li>
-            ))}
-          </ul>
-          <p className="mt-2 text-[11px] text-muted/80">
-            분량 상한은 실측값입니다 — 인쇄가 3쪽이 되는 지점을 헤드리스 브라우저로 재서
-            그보다 앞에 두었습니다. 정확한 쪽수는 실제로 인쇄해 봐야 압니다.
-          </p>
-        </div>
-      )}
-
-      <form onSubmit={handleSubmit} className="grid gap-5">
-        <fieldset className="grid gap-4">
-          <legend className={labelCls}>머리말</legend>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="아이브로우" name="eyebrow" required defaultValue={data.header.eyebrow} />
-            <Field label="이름" name="name" required defaultValue={data.header.name} />
-          </div>
-          <Field label="이름 아래 한 줄" name="nameSub" required defaultValue={data.header.nameSub} />
-          <label className="block">
-            <span className={labelCls}>
-              소개 문단{" "}
-              <span className={HELP}>— 굵은 강조도 수치도 쓰지 않는다 (#256)</span>
-            </span>
-            <textarea
-              name="tagline"
-              rows={3}
-              className={fieldCls}
-              defaultValue={data.header.tagline}
-            />
-          </label>
-          <Area
-            label="연락처"
-            hint="한 줄에 하나 · `글자 | 주소(선택)`"
-            name="contacts"
-            rows={3}
-            defaultValue={text.contacts}
-            placeholder={"etry0715@gmail.com | mailto:etry0715@gmail.com\n경력 7년 6개월"}
-          />
-        </fieldset>
-
-        <fieldset className="grid gap-4">
-          <legend className={labelCls}>
-            지표 띠 <span className={HELP}>— 3열 격자라 개수는 3개로 고정</span>
-          </legend>
-          {[0, 1, 2].map((i) => {
-            const m = data.metrics[i]
-            return (
-              <div key={i} className="grid gap-3 rounded-md border border-line p-3">
-                <div className="grid gap-3 sm:grid-cols-3">
-                  <Field label={`${i + 1}. 앞 (흐리게)`} name={`metric${i}From`} defaultValue={m?.from} />
-                  <Field label="값" name={`metric${i}Value`} required defaultValue={m?.value} />
-                  <Field label="뒤 (흐리게)" name={`metric${i}After`} defaultValue={m?.after} />
-                </div>
-                <div className="flex flex-wrap gap-5 text-xs text-muted">
-                  <label className="flex items-center gap-2">
-                    <input type="checkbox" name={`metric${i}Arrow`} defaultChecked={m?.arrow} />
-                    앞과 값 사이에 화살표
-                  </label>
-                  <label className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      name={`metric${i}AfterSmall`}
-                      defaultChecked={m?.afterSmall}
-                    />
-                    뒤를 더 작게 (% 같은 단위)
-                  </label>
-                </div>
-                <Area
-                  label="설명"
-                  hint="한 줄 또는 두 줄"
-                  name={`metric${i}Label`}
-                  rows={2}
-                  defaultValue={(m?.label || []).join("\n")}
-                />
-              </div>
-            )
-          })}
-        </fieldset>
-
-        <Area
-          label="핵심 역량"
-          hint="한 줄에 하나 · `그룹 | 주로 쓰는 것 | 함께 쓰는 것(선택)`"
-          name="skills"
-          rows={8}
-          defaultValue={text.skills}
-        />
-
-        <Area
-          label="경력"
-          hint="`## 회사 | 기간 | 역할` · `# 프로젝트 | 기간 | 설명` · `- 연도 | 항목` (이름 앞 ◆ 는 별표)"
-          name="career"
-          rows={20}
-          defaultValue={text.career}
-          placeholder={
-            "## 회사 | 2023.02 – 재직중 · 정규직 | 역할 한 줄\n" +
-            "# ◆ 프로젝트 이름 | · 2024~현재 | 설명 한 줄\n" +
-            "- 2024 | 무엇을 해서 **어떤 결과**가 났다\n" +
-            "- | 연도를 모르면 비운다"
-          }
-        />
-
-        <Area
-          label="사이드 프로젝트"
-          hint="한 줄에 하나 · 본문 표기 그대로"
-          name="side"
-          rows={4}
-          defaultValue={text.side}
-        />
-
-        <Area
-          label="학력 · 교육"
-          hint="한 줄에 하나 · `이름 | 기간 | 설명(선택)`"
-          name="education"
-          rows={4}
-          defaultValue={text.education}
-        />
-
-        <fieldset className="grid gap-4 sm:grid-cols-2">
-          <legend className={labelCls}>문서 하단</legend>
-          <Field label="왼쪽" name="footerLeft" required defaultValue={data.footer[0]} />
-          <Field label="오른쪽" name="footerRight" required defaultValue={data.footer[1]} />
-        </fieldset>
-
-        <p className="text-xs text-muted">
-          강조 표기 — <code>**결과**</code> 는 굵게(항목당 하나), <code>`194 → 3ms`</code> 는
-          측정값 칩입니다. 기술 이름에는 둘 다 쓰지 않습니다.
-        </p>
-
-        <div className="flex items-center gap-3">
+      <div role="tablist" className="mb-4 flex gap-1 rounded-lg border border-line bg-surface p-1 xl:hidden">
+        {(["edit", "preview"] as const).map((p) => (
           <button
-            type="submit"
-            disabled={saving}
-            className="rounded-md bg-lime px-4 py-2 text-sm font-medium text-[color:var(--lime-ink)] transition-colors hover:bg-[#CDEA55] disabled:opacity-50"
+            key={p}
+            type="button"
+            role="tab"
+            aria-selected={pane === p}
+            onClick={() => setPane(p)}
+            className={`flex-1 rounded-md px-3 py-1.5 text-sm ${pane === p ? "bg-page text-fg" : "text-muted"}`}
           >
-            {saving ? "저장 중…" : "이력서 저장"}
+            {p === "edit" ? "편집" : `미리보기${blocking ? ` · 오류 ${blocking}` : ""}`}
           </button>
-          <Link href="/about/resume" className="link-underline text-sm text-muted">
-            이력서 화면 보기
-          </Link>
+        ))}
+      </div>
+
+      <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className={pane === "preview" ? "hidden xl:block" : ""}>
+          <nav className="mb-4 flex flex-wrap gap-1.5 text-xs">
+            {SECTIONS.map(([id, label]) => (
+              <a key={id} href={`#${id}`} className="rounded-full border border-line px-3 py-1 text-muted hover:border-control hover:text-fg">
+                {label}
+              </a>
+            ))}
+          </nav>
+
+          <form
+            ref={formRef}
+            onSubmit={handleSubmit}
+            onInput={(e) => refresh(e.currentTarget)}
+            className="grid gap-5"
+          >
+            <Section id="sec-header" title="머리말">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="아이브로우" name="eyebrow" required defaultValue={data.header.eyebrow} />
+                <Field label="이름" name="name" required defaultValue={data.header.name} />
+              </div>
+              <Field label="이름 아래 한 줄" name="nameSub" required defaultValue={data.header.nameSub} />
+              <label className="block">
+                <span className={labelCls}>
+                  소개 문단 <span className={HELP}>— 굵은 강조도 수치도 쓰지 않는다</span>
+                </span>
+                <textarea name="tagline" rows={3} className={fieldCls} defaultValue={data.header.tagline} />
+              </label>
+              <Area
+                label="연락처"
+                hint="한 줄에 하나 · `글자 | 주소(선택)`"
+                name="contacts"
+                rows={3}
+                defaultValue={text.contacts}
+                placeholder={"me@example.com | mailto:me@example.com\n경력 7년 6개월"}
+              />
+            </Section>
+
+            <Section id="sec-metrics" title="지표 띠" hint="3칸 고정">
+              {[0, 1, 2].map((i) => {
+                const m = data.metrics[i]
+                return (
+                  <div key={i} className="grid gap-3 rounded-md border border-line p-3">
+                    <div className="grid gap-3 sm:grid-cols-3">
+                      <Field label={`${i + 1}. 앞 (흐리게)`} name={`metric${i}From`} defaultValue={m?.from} />
+                      <Field label="값" name={`metric${i}Value`} required defaultValue={m?.value} />
+                      <Field label="뒤 (흐리게)" name={`metric${i}After`} defaultValue={m?.after} />
+                    </div>
+                    <div className="flex flex-wrap gap-5 text-xs text-muted">
+                      <label className="flex items-center gap-2">
+                        <input type="checkbox" name={`metric${i}Arrow`} defaultChecked={m?.arrow} />
+                        앞과 값 사이에 화살표
+                      </label>
+                      <label className="flex items-center gap-2">
+                        <input type="checkbox" name={`metric${i}AfterSmall`} defaultChecked={m?.afterSmall} />
+                        뒤를 더 작게 (% 같은 단위)
+                      </label>
+                    </div>
+                    <Area
+                      label="설명"
+                      hint="한 줄 또는 두 줄"
+                      name={`metric${i}Label`}
+                      rows={2}
+                      defaultValue={(m?.label || []).join("\n")}
+                    />
+                  </div>
+                )
+              })}
+            </Section>
+
+            <Section id="sec-skills" title="핵심 역량">
+              <Area
+                label="역량"
+                hint="한 줄에 하나 · `그룹 | 주로 쓰는 것 | 함께 쓰는 것(선택)`"
+                name="skills"
+                rows={7}
+                defaultValue={text.skills}
+              />
+            </Section>
+
+            <Section id="sec-career" title="경력" hint="▶ 를 눌러 프로젝트를 펼칩니다">
+              <CareerEditor initial={data.career} onChange={refreshAfterPaint} />
+            </Section>
+
+            <Section id="sec-etc" title="사이드 · 학력 · 하단">
+              <Area label="사이드 프로젝트" hint="한 줄에 하나" name="side" rows={4} defaultValue={text.side} />
+              <Area
+                label="학력 · 교육"
+                hint="한 줄에 하나 · `이름 | 기간 | 설명(선택)`"
+                name="education"
+                rows={4}
+                defaultValue={text.education}
+              />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="문서 하단 왼쪽" name="footerLeft" required defaultValue={data.footer[0]} />
+                <Field label="문서 하단 오른쪽" name="footerRight" required defaultValue={data.footer[1]} />
+              </div>
+            </Section>
+
+            <p className="text-xs text-muted">
+              강조 표기: <code>**결과**</code> 는 굵게(항목당 하나, 항목 옆 <b>B</b> 버튼),{" "}
+              <code>`194 → 3ms`</code> 는 측정값 칩입니다. 기술 이름에는 둘 다 쓰지 않습니다.
+            </p>
+
+            <div className="sticky bottom-0 z-10 -mx-1 flex items-center gap-3 border-t border-line bg-page/95 px-1 py-3 backdrop-blur">
+              <button
+                type="submit"
+                disabled={saving}
+                className="inline-flex h-10 items-center rounded-md bg-lime px-5 text-sm font-medium text-[color:var(--lime-ink)] transition-colors hover:bg-[#CDEA55] disabled:opacity-50"
+              >
+                {saving ? "저장 중…" : "이력서 저장"}
+              </button>
+              <span className={`text-xs ${blocking ? "text-red-400" : warnings.length ? "text-amber-400" : "text-muted"}`}>
+                {blocking
+                  ? `고칠 것 ${blocking}건`
+                  : warnings.length
+                    ? `확인할 것 ${warnings.length}건 (저장은 됩니다)`
+                    : "규칙 검사 통과"}
+              </span>
+              <Link href="/about/resume" target="_blank" className="link-underline ml-auto text-sm">
+                실제 화면 열기 ↗
+              </Link>
+            </div>
+          </form>
         </div>
-      </form>
+
+        <aside className={`${pane === "edit" ? "hidden xl:block" : ""}`}>
+          <div className="grid gap-4 xl:sticky xl:top-6 xl:max-h-[calc(100vh-3rem)] xl:overflow-y-auto">
+            <div
+              className={`rounded-lg border p-3 text-xs ${
+                blocking ? "border-red-400/50" : warnings.length ? "border-amber-400/50" : "border-lime/40"
+              }`}
+              aria-live="polite"
+            >
+              <p className="font-semibold text-fg">
+                {blocking
+                  ? `저장 전에 고칠 것 ${blocking}건`
+                  : warnings.length
+                    ? `확인할 것 ${warnings.length}건 · 저장은 됩니다`
+                    : "규칙 검사 통과 · 저장할 수 있습니다"}
+              </p>
+              {blocking + warnings.length > 0 && (
+                <ul className="mt-2 space-y-1 leading-relaxed">
+                  {problems.map((p, i) => (
+                    <li key={`p${i}`} className="text-red-400">· {p}</li>
+                  ))}
+                  {(report?.errors ?? []).map((p, i) => (
+                    <li key={`e${i}`} className="text-red-400">· {p}</li>
+                  ))}
+                  {warnings.map((w, i) => (
+                    <li key={`w${i}`} className="text-amber-300/90">· {w}</li>
+                  ))}
+                </ul>
+              )}
+              {savedWarnings.length > 0 && blocking === 0 && warnings.length === 0 && (
+                <p className="mt-2 text-muted">직전 저장 때 받은 경고는 지금 내용에서 모두 사라졌습니다.</p>
+              )}
+            </div>
+
+            <div>
+              <p className="eyebrow mb-2 flex items-center justify-between text-muted">
+                <span>미리보기</span>
+                {!parsed.ok && <span className="normal-case tracking-normal text-red-400">마지막으로 읽을 수 있던 내용</span>}
+              </p>
+              <ResumePreview data={view.lastGood} />
+            </div>
+          </div>
+        </aside>
+      </div>
 
       {saving && (
-        <div className="absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-page/70 backdrop-blur-[1px]">
+        <div className="absolute inset-0 z-20 flex items-center justify-center rounded-lg bg-page/70 backdrop-blur-[1px]">
           <div className="flex items-center gap-2 text-sm text-muted">
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-line border-t-accent" />
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-line border-t-lime" />
             저장 중…
           </div>
         </div>

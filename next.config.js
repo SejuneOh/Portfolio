@@ -44,6 +44,10 @@ const nextConfig = {
       { source: "/blog", destination: "/writing", statusCode: 301 },
       { source: "/blog/:slug", destination: "/writing/:slug", statusCode: 301 },
       { source: "/resume", destination: "/about/resume", statusCode: 301 },
+      // 케이스 주소에서 내부 이름을 뺐다 (#284). 옛 주소로 들어와도 새 주소로 보낸다.
+      { source: "/work/cloudhospital-api", destination: "/work/hospital-saas-api", statusCode: 301 },
+      { source: "/work/omni", destination: "/work/messaging-platform", statusCode: 301 },
+      { source: "/work/ehrapi", destination: "/work/ehr-event-backend", statusCode: 301 },
     ]
   },
 }

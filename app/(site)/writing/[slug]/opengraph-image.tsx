@@ -7,7 +7,7 @@ import { SITE_URL, SITE_NAME } from "../../../../lib/site"
 // (Google Fonts CSS 의 text= 파라미터 → woff2 서브셋). 실패 시 폰트 없이 폴백.
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
-export const alt = "Sejune Oh — Writing"
+export const alt = "june/notes — 글"
 
 async function loadKoreanFont(text: string): Promise<ArrayBuffer | null> {
   try {
@@ -48,12 +48,12 @@ export default async function Image({
           flexDirection: "column",
           justifyContent: "center",
           padding: "80px",
-          background: "#070b0d",
-          color: "#dde8ec",
+          background: "#faf9f6",
+          color: "#15171a",
           fontFamily: fontData ? "Noto Sans KR" : "sans-serif",
         }}
       >
-        <div style={{ fontSize: 28, letterSpacing: 6, color: "#d8f26a", textTransform: "uppercase" }}>
+        <div style={{ fontSize: 28, letterSpacing: 6, color: "#0f766e", textTransform: "uppercase" }}>
           {eyebrow}
         </div>
         <div
@@ -67,7 +67,7 @@ export default async function Image({
         >
           {title}
         </div>
-        <div style={{ fontSize: 26, color: "#7c8f9a", marginTop: "auto" }}>{footer}</div>
+        <div style={{ fontSize: 26, color: "#5d646c", marginTop: "auto" }}>{footer}</div>
       </div>
     ),
     {

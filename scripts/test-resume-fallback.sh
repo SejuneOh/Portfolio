@@ -35,6 +35,7 @@ npx tsc \
   lib/resumeText.ts \
   lib/resumeRules.ts \
   lib/notionWrite.ts \
+  lib/resumeSensitive.ts \
   config/index.ts
 
 node scripts/test-resume-fallback.mjs "$TMP"

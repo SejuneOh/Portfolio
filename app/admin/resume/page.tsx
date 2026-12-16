@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 
 import ResumeForm from "../../../components/admin/resumeForm"
-import { getResume } from "../../../lib/notionResume"
+import { getResume, type ResumeVariant } from "../../../lib/notionResume"
 
 export const metadata: Metadata = {
   title: "이력서 관리",
@@ -16,8 +16,16 @@ export const metadata: Metadata = {
 */
 export const dynamic = "force-dynamic"
 
-export default async function AdminResume() {
-  const { data, source } = await getResume(true)
+const TABS = [
+  { v: "public", label: "공개용", desc: "/about · /about/resume 에 보이고 검색엔진에 색인됩니다. 내부 정보가 있으면 저장되지 않습니다." },
+  { v: "private", label: "상세용", desc: "만료 링크로만 열리는 상세 이력서입니다. 수치와 프로젝트 세부를 담아도 됩니다." },
+] as const
+
+export default async function AdminResume({ searchParams }: { searchParams: Promise<{ v?: string }> }) {
+  const { v } = await searchParams
+  const variant: ResumeVariant = v === "private" ? "private" : "public"
+  const { data, source } = await getResume(true, variant)
+  const tab = TABS.find((t) => t.v === variant)!
 
   return (
     <main className="mx-auto max-w-[1480px] px-6 py-16">
@@ -25,23 +33,33 @@ export default async function AdminResume() {
         ← Admin
       </Link>
 
-      <div className="mt-4">
-        <h1 className="text-2xl font-semibold text-fg">이력서</h1>
-        {/*
-          "두 화면이 같이 갱신된다"는 말은 /about 도 getResume() 을 부를 때에만 참이다.
-          한동안 /about 이 컴파일된 lib/resumeData.ts 를 읽고 있어서 이 안내가 거짓이었다
-          (#266 검사에서 잡힘). 지금은 둘 다 같은 출처를 읽는다 —
-          app/(site)/about/page.tsx 를 고칠 때 이 문구도 함께 본다.
-        */}
-        <p className="mt-2 text-sm text-muted">
-          <code>/about/resume</code> 와 <code>/about</code> 의 스킬 목록이 이 내용을 함께
-          읽습니다. 저장하면 두 화면이 같이 갱신됩니다.
-        </p>
+      <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold text-fg">이력서</h1>
+          <p className="mt-2 text-sm text-muted">{tab.desc}</p>
+        </div>
+        <nav role="tablist" aria-label="이력서 판" className="flex gap-1 rounded-lg border border-line bg-surface p-1">
+          {TABS.map((t) => (
+            <Link
+              key={t.v}
+              href={`/admin/resume?v=${t.v}`}
+              role="tab"
+              aria-selected={t.v === variant}
+              className={`rounded-md px-4 py-1.5 text-sm ${
+                t.v === variant ? "bg-page text-fg shadow-sm" : "text-muted hover:text-fg"
+              }`}
+            >
+              {t.label}
+            </Link>
+          ))}
+        </nav>
       </div>
 
       <div className="mt-8">
         <ResumeForm
+          key={variant}
           data={data}
+          variant={variant}
           source={source.from === "notion" ? "notion" : source.reason}
         />
       </div>

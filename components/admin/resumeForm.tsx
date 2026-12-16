@@ -8,6 +8,7 @@ import { saveResumeAction } from "../../app/admin/resume/actions"
 import type { ResumeData } from "../../lib/resumeData"
 import { formToResume, type ResumeFormResult } from "../../lib/resumeFormData"
 import { checkResumeRules } from "../../lib/resumeRules"
+import { findSensitive } from "../../lib/resumeSensitive"
 import { encodeResume } from "../../lib/resumeText"
 import CareerEditor from "./careerEditor"
 import { Field, fieldCls, labelCls } from "./formFields"
@@ -85,7 +86,15 @@ const SECTIONS = [
   ["sec-etc", "사이드 · 학력"],
 ] as const
 
-export default function ResumeForm({ data, source }: { data: ResumeData; source: string }) {
+export default function ResumeForm({
+  data,
+  source,
+  variant,
+}: {
+  data: ResumeData
+  source: string
+  variant: "public" | "private"
+}) {
   const router = useRouter()
   const { show, node } = useToast()
   const formRef = useRef<HTMLFormElement>(null)
@@ -117,7 +126,13 @@ export default function ResumeForm({ data, source }: { data: ResumeData; source:
     })
 
   const parsed = view.parsed
-  const report = useMemo(() => (parsed.ok ? checkResumeRules(parsed.data) : null), [parsed])
+  const report = useMemo(() => {
+    if (!parsed.ok) return null
+    const r = checkResumeRules(parsed.data)
+    // 공개용은 내부 정보가 있으면 저장이 막힌다. 서버는 환경변수 금지어까지 더 본다 (#284).
+    if (variant === "public") return { ...r, errors: [...r.errors, ...findSensitive(parsed.data, [])] }
+    return r
+  }, [parsed, variant])
   const problems = parsed.ok ? [] : parsed.problems
   const blocking = problems.length + (report?.errors.length ?? 0)
 
@@ -184,6 +199,7 @@ export default function ResumeForm({ data, source }: { data: ResumeData; source:
             onInput={(e) => refresh(e.currentTarget)}
             className="grid gap-5"
           >
+            <input type="hidden" name="variant" value={variant} />
             <Section id="sec-header" title="머리말">
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="아이브로우" name="eyebrow" required defaultValue={data.header.eyebrow} />
@@ -276,9 +292,9 @@ export default function ResumeForm({ data, source }: { data: ResumeData; source:
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex h-10 items-center rounded-md bg-lime px-5 text-sm font-medium text-[color:var(--lime-ink)] transition-colors hover:bg-[#CDEA55] disabled:opacity-50"
+                className="inline-flex h-10 items-center rounded-md bg-lime px-5 text-sm font-medium text-[color:var(--lime-ink)] transition-colors hover:bg-accent-hover disabled:opacity-50"
               >
-                {saving ? "저장 중…" : "이력서 저장"}
+                {saving ? "저장 중…" : variant === "public" ? "공개용 저장" : "상세용 저장"}
               </button>
               <span className={`text-xs ${blocking ? "text-red-400" : warnings.length ? "text-amber-400" : "text-muted"}`}>
                 {blocking

@@ -4,6 +4,9 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
 import { NAV, CONTACT, isNavActive } from "../lib/nav"
+import ProtectedEmail from "./protectedEmail"
+import Logo from "./site/logo"
+import ThemeToggle from "./site/themeToggle"
 
 // 모바일(md 미만) 전용 상단 바 + 햄버거 드로어.
 // 데스크톱에서는 렌더 자체를 숨긴다(md:hidden). TopNav 가 데스크톱을 담당.
@@ -70,7 +73,7 @@ export default function MobileHeader() {
         sticky 는 쓰지 않는다 — 계측 배경이 fixed 로 깔려 있어 고정 헤더까지 겹치면
         스크롤 중 레이어가 셋이 된다. 모바일에서 그 비용을 낼 이유가 없다.
       */}
-      <header className="flex items-center justify-between rounded-[3px] border border-line bg-surface px-3 py-2.5">
+      <header className="flex items-center justify-between gap-2 border-b border-line py-1.5">
         {/* 좌 — 하위 페이지면 백링크, 아니면 로고 */}
         {parent ? (
           /*
@@ -89,17 +92,15 @@ export default function MobileHeader() {
             ← {parent.label}
           </Link>
         ) : (
-          <Link href="/" aria-label="home">
-            <span className="font-logo text-[18px] font-bold leading-none tracking-tight text-ink">
-              SEJUNE<span className="text-lime">.</span>DEV
-            </span>
-          </Link>
+          <Logo />
         )}
 
         {/*
           우 — 햄버거. 보이는 원은 38px 이고, 버튼 자체를 44px 로 잡아
           터치 타깃 최소치를 채운다(38px 원만 두면 미달).
         */}
+        <div className="flex items-center">
+        <ThemeToggle className="border-transparent" />
         <button
           type="button"
           aria-label={open ? "메뉴 닫기" : "메뉴 열기"}
@@ -119,6 +120,7 @@ export default function MobileHeader() {
             )}
           </span>
         </button>
+        </div>
       </header>
 
       {/* 드로어 오버레이 — 열림 상태 관리는 기존 로직 그대로다 */}
@@ -155,8 +157,12 @@ export default function MobileHeader() {
               )
             })}
             <div className="mt-auto space-y-1.5 border-t border-line pt-4 text-[13px] leading-relaxed text-muted">
-              <p>Email. etry0715@gmail.com</p>
-              <p>GitHub. github.com/SejuneOh</p>
+              <p>Email. <ProtectedEmail /></p>
+              <p>
+                <a href="https://github.com/SejuneOh" target="_blank" rel="noopener noreferrer" className="hover:text-ink">
+                  GitHub ↗
+                </a>
+              </p>
               <p>Location. Seoul, Korea</p>
             </div>
           </nav>

@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og"
 
-// iOS 홈스크린/터치 아이콘. 상단 내비 워드마크와 같은 모노그램.
+// iOS 홈스크린/터치 아이콘. 워드마크 june/notes 의 머리 j/ (#286 — 실명 머리글자 SO 를 걷어냈다).
 // app/icon.svg(파비콘)와 색이 같아야 한다 — 어긋나면 탭과 홈스크린이 다른 브랜드로 보인다.
 // 한쪽을 바꾸면 다른 쪽도 함께 바꾼다.
 //
@@ -20,14 +20,14 @@ export default function AppleIcon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#070b0d",
-          color: "#d8f26a",
+          background: "#15171a",
+          color: "#faf9f6",
           fontSize: 92,
           fontWeight: 800,
           letterSpacing: -6,
         }}
       >
-        SO
+        j<span style={{ color: "#5ec4b6" }}>/</span>
       </div>
     ),
     { ...size }

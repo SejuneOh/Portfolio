@@ -109,7 +109,7 @@ export default async function CaseDetail({ params }: { params: Promise<{ id: str
         )}
 
         {/*
-          케이스 이름에는 `CloudHospital.Api.Gateway` 처럼 끊기지 않는 긴 토큰이 들어온다.
+          케이스 이름에는 `Company.Api.Gateway` 처럼 끊기지 않는 긴 토큰이 들어온다.
           근본 원인은 글자 크기가 아니라 토큰이 안 끊긴다는 것이므로 break-words 로 끊는다.
           clamp 는 큰 화면의 인상을 유지하면서 좁은 화면에서 줄이는 보조 장치다.
         */}

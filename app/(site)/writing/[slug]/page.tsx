@@ -3,17 +3,14 @@ import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import { readingMinutes, type Post } from "../../../../lib/posts"
 import { getPosts, getPost } from "../../../../lib/postsData"
-import Toc from "../../../../components/blog/toc"
+import { fmtDay } from "../../../../lib/date"
+import ChapterBar from "../../../../components/blog/chapterBar"
 import PostBody from "../../../../components/postBody"
 import JsonLd from "../../../../components/jsonLd"
+import CropMarks from "../../../../components/site/cropMarks"
 import { SITE_URL, AUTHOR } from "../../../../lib/site"
 
-interface TocItem {
-  id: string
-  text: string
-}
-
-// 이어서 읽기에 낼 개수. 2열 타일이라 둘까지.
+// 이어서 읽기에 낼 개수. 2열이라 둘까지.
 const RELATED_CAP = 2
 
 export async function generateStaticParams() {
@@ -52,8 +49,7 @@ export async function generateMetadata({
 
 /*
   이어서 읽기 — 같은 태그를 공유하는 글을 겹치는 태그가 많은 순으로 고른다.
-  추천 근거를 타일 상단에 그대로 낸다(`같은 태그 · 실시간`). 근거를 못 대면
-  추천이 아니라 나열이므로, 겹치는 태그가 없으면 그 글은 넣지 않는다.
+  근거(겹친 태그)를 함께 낸다. 겹치는 태그가 없으면 추천이 아니라 나열이므로 넣지 않는다.
 */
 function relatedTo(post: Post, all: Post[]) {
   return all
@@ -64,6 +60,25 @@ function relatedTo(post: Post, all: Post[]) {
     .slice(0, RELATED_CAP)
 }
 
+// 장 막대에는 인라인 마크다운 기호를 뺀 글자만 낸다(`code`, **굵게**, [링크](주소))
+function plain(md: string): string {
+  return md
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/[`*]/g, "")
+    .trim()
+}
+
+/*
+  글 상세 (#286).
+
+  [머리말 판]  글 목록으로 · 분류/날짜/분량 · 제목(Hahmlet) · TL;DR · 태그
+  [장 막대]    소제목마다 한 칸, 위에 붙어 따라온다 — 예전 목차를 대신한다
+  [본문]       680px. 데스크톱은 왼쪽 64px 을 비워 소제목 앞 `##` 가 걸릴 자리로 쓴다
+  [끝]         끝 표시 · 글 정보(작성자·태그) · 이어서 읽기 · 이전/다음 글
+
+  시안에 있던 검증 환경·연재·여백 노트·안내 상자는 넣지 않았다. 그 데이터가 Notion 에 없다 —
+  없는 값을 그리는 것은 추측해 채우기다. 필드가 생기면 머리말 판과 본문 사이에 들어간다.
+*/
 export default async function PostDetail({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const post = await getPost(slug)
@@ -72,12 +87,16 @@ export default async function PostDetail({ params }: { params: Promise<{ slug: s
   const all = await getPosts()
   const related = relatedTo(post, all)
 
-  const toc = post.body
-    .map((b, i) => (b.h ? { id: `h-${i}`, text: b.h } : null))
-    .filter(Boolean) as TocItem[]
+  // getPosts() 는 날짜 내림차순이다. 앞이 더 새 글이다.
+  const idx = all.findIndex((p) => p.slug === post.slug)
+  const newer = idx > 0 ? all[idx - 1] : undefined
+  const older = idx >= 0 && idx + 1 < all.length ? all[idx + 1] : undefined
+
+  const chapters = post.body
+    .map((b, i) => (b.h ? { id: `h-${i}`, text: plain(b.h) } : null))
+    .filter((c): c is { id: string; text: string } => c !== null)
   const minutes = readingMinutes(post)
   const url = `${SITE_URL}/writing/${post.slug}`
-  const meta = [post.date, `${minutes}분 읽기`].filter(Boolean)
 
   return (
     <>
@@ -95,115 +114,161 @@ export default async function PostDetail({ params }: { params: Promise<{ slug: s
         }}
       />
 
-      {/*
-        Toc 는 한 번만 마운트한다 — 컴포넌트가 안에서 모바일(접힘)·데스크톱(sticky)을
-        모두 처리하므로 두 자리에 놓으면 같은 헤딩에 IntersectionObserver 가 두 번 붙는다.
-
-        배치는 order 가 아니라 명시적 행/열로 한다. 머리말·목차·본문을 같은 레벨의
-        그리드 아이템으로 두면 DOM 순서가 곧 모바일 순서(머리말 → 목차 → 본문)가 되고,
-        데스크톱에서는 목차만 우측 열로 보내면 된다. 시각 순서와 DOM·포커스 순서가
-        어긋나지 않는다.
-      */}
-      <article className="grid gap-x-11 gap-y-8 lg:grid-cols-[minmax(0,1fr)_220px]">
-        <header className="min-w-0 max-w-[700px] lg:col-start-1 lg:row-start-1">
-          <Link
-            href="/writing"
-            className="font-[family-name:var(--font-jbmono)] text-xs text-ink transition-colors hover:text-muted"
-          >
-            ← Writing
+      <article>
+        <header className="paper border border-line px-5 py-7 md:px-10 md:py-10">
+          <CropMarks />
+          <Link href="/writing" className="text-[14px] text-muted transition-colors hover:text-ink">
+            ← 글 목록으로
           </Link>
 
-          {/* 메타 행 — 카테고리만 라임 칩 (#208 이후 각진 3px 이다) */}
-          <div className="mt-6 flex flex-wrap items-center gap-2 font-[family-name:var(--font-jbmono)] text-[11.5px] text-muted">
-            {meta[0] && <span>{meta[0]}</span>}
-            {/*
-              분류는 Notion select 의 자유 문자열이다. 이 span 은 flex 컨테이너의 자식이라
-              flex 아이템으로 블록화되고 min-width: auto 가 min-content 로 풀린다 —
-              칩과 같은 이유로 break-words 가 아니라 overflow-wrap:anywhere 여야 한다 (#214).
-            */}
+          <p className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 font-[family-name:var(--font-jbmono)] text-[13px] text-muted">
+            {/* 분류·제목은 Notion 자유 문자열이다 — 긴 토큰을 끊는다 (#214) */}
             {post.category && (
-              <span
-                className="rounded-[3px] bg-lime px-2.5 py-0.5 font-semibold [overflow-wrap:anywhere]"
-                style={{ color: "var(--lime-ink)" }}
-              >
-                {post.category}
-              </span>
+              <span className="font-semibold text-accent [overflow-wrap:anywhere]">{post.category}</span>
             )}
-            {meta[1] && <span>{meta[1]}</span>}
-          </div>
+            {post.date && <time dateTime={post.date}>{fmtDay(post.date)}</time>}
+            <span>{minutes}분 분량</span>
+          </p>
 
-          {/* 글 제목도 Notion 자유 문자열이다 — 긴 토큰을 끊는다 (#214) */}
-          <h1 className="mt-3 break-words text-[40px] font-bold leading-[1.12] tracking-[-0.032em] text-ink">
+          <h1 className="mt-3 max-w-[820px] break-words font-title text-[32px] font-semibold leading-[1.22] tracking-[-0.035em] text-ink md:text-[46px]">
             {post.title}
           </h1>
 
           {/*
-            TL;DR — 글 자체의 요약(summary)을 쓴다. Notion 에서 따로 적는 필드라
-            본문 첫 문단을 자른 것이 아니다. 비어 있으면 박스를 내지 않는다.
-          */}
-          {/*
-            채움이 bg-page 였다 — 지면과 같은 색이고 테두리가 없어 명암비 1.0:1 로
-            박스가 보이지 않았다. 밝은 지면 시절에는 흰 표면 위 지면색이 박스로 읽혔다.
-
-            채움을 올리는 대신 라임 좌측 눈금으로 바꾼다. 케이스의 계측 리드아웃
-            (caseRow 의 border-l-2 border-lime pl-4)과 같은 어법이고, 요약은 상자에
-            담긴 것이 아니라 축에 표시된 값에 가깝다.
-
-            요약도 읽는 자리이므로 세리프다.
+            TL;DR — 글 자체의 요약(summary)을 쓴다. Notion 에서 따로 적는 필드라 본문 첫 문단을
+            자른 것이 아니다. 비어 있으면 상자를 내지 않는다.
           */}
           {post.summary && (
-            <div className="mt-6 flex flex-col gap-2 border-l-2 border-lime pl-5 sm:flex-row sm:gap-5">
-              <span className="eyebrow shrink-0 text-muted sm:pt-1">TL;DR</span>
-              <p className="break-words font-[family-name:var(--font-serif)] text-[14px] leading-[1.8] text-[color:var(--text-body)]">
+            <div className="mt-6 max-w-[760px] rounded-[10px] bg-[color:var(--accent-soft)] px-5 py-4">
+              <p className="font-[family-name:var(--font-jbmono)] text-[12px] font-semibold text-accent">
+                TL;DR
+              </p>
+              <p className="mt-1 break-words text-[16px] leading-[1.7] text-ink md:text-[17px]">
                 {post.summary}
               </p>
             </div>
           )}
 
+          {post.tags.length > 0 && (
+            <p className="mt-5 flex flex-wrap gap-x-3 gap-y-1 font-[family-name:var(--font-jbmono)] text-[13px] text-muted">
+              {post.tags.map((t) => (
+                <span key={t} className="[overflow-wrap:anywhere]">
+                  #{t}
+                </span>
+              ))}
+            </p>
+          )}
         </header>
 
-        {/* 목차 — 모바일에서는 여기(머리말 뒤·본문 앞), 데스크톱에서는 우측 열 */}
-        <div className="lg:col-start-2 lg:row-start-1 lg:row-span-2">
-          <Toc items={toc} />
-          {/*
-            "관련 케이스" 링크는 만들지 않았다. 글과 케이스를 잇는 데이터가 없다.
-            태그가 겹치는 케이스를 끌어오는 규칙은 연결이 아니라 추측이다.
-          */}
-        </div>
+        <ChapterBar chapters={chapters} endId="post-end" />
 
-        <div className="min-w-0 max-w-[700px] lg:col-start-1 lg:row-start-2">
-          <PostBody blocks={post.body} />
+        <div className="pt-4 md:pl-16">
+          <div className="max-w-[680px]">
+            <PostBody blocks={post.body} variant="post" />
+          </div>
 
-          {/*
-            계측 타일 3개는 만들지 않았다. 글 단위 수치 데이터가 없고, 본문에서
-            숫자를 뽑아 채우는 것은 이슈가 금지한 "추측해 채우기"에 해당한다.
-            데이터가 생기면 이 자리에 3열 타일(가운데만 라임)이 들어간다.
-          */}
+          <div id="post-end" className="mt-16 max-w-[912px]">
+            <p
+              aria-hidden
+              className="flex items-center gap-3.5 font-[family-name:var(--font-jbmono)] text-[12px] text-muted"
+            >
+              <span className="h-px flex-1 bg-[color:var(--control-border)]" />끝
+              <span className="h-px flex-1 bg-[color:var(--control-border)]" />
+            </p>
 
-          {/*
-            이어서 읽기 — 2열 타일.
-            bg-page 였다. TL;DR 과 같은 이유로 보이지 않았다(명암비 1.0:1).
-            card 유틸(테두리 + --surface)로 맞춘다.
-          */}
-          {related.length > 0 && (
-            <section className="mt-16 border-t border-line pt-8">
-              <p className="eyebrow text-muted">이어서 읽기</p>
-              <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                {related.map(({ post: r, shared }) => (
-                  <Link
-                    key={r.slug}
-                    href={`/writing/${r.slug}`}
-                    className="card group p-5 hover:bg-surface-hover"
-                  >
-                    <p className="eyebrow text-muted">같은 태그 · {shared.slice(0, 2).join(" · ")}</p>
-                    <p className="mt-2 break-words text-[15px] font-semibold leading-snug text-ink underline-offset-4 group-hover:underline group-hover:decoration-lime group-hover:decoration-2">
-                      {r.title}
-                    </p>
+            {/* 글 정보 — 작성자와 태그. 실명 대신 June(#286) */}
+            <section
+              aria-label="글 정보"
+              className="mt-4 grid gap-x-8 border-t-[3px] border-double border-ink md:grid-cols-2"
+            >
+              <div className="border-b border-line py-5">
+                <p className="font-[family-name:var(--font-jbmono)] text-[12px] text-muted">작성자</p>
+                <p className="mt-2 font-title text-[18px] font-semibold text-ink">{AUTHOR.name}</p>
+                <p className="mt-1 text-[14px] leading-[1.6] text-muted">
+                  C#/.NET 백엔드 개발자. 메시징 백엔드를 설계부터 운영까지 맡고 있습니다.
+                </p>
+                <p className="mt-3 flex flex-wrap gap-4 text-[14px] font-semibold">
+                  <Link href="/about" className="text-accent hover:underline">
+                    소개
                   </Link>
-                ))}
+                  <Link href="/work" className="text-accent hover:underline">
+                    프로젝트
+                  </Link>
+                  <a href="/feed.xml" className="text-accent hover:underline">
+                    RSS
+                  </a>
+                </p>
+              </div>
+              <div className="border-b border-line py-5">
+                <p className="font-[family-name:var(--font-jbmono)] text-[12px] text-muted">태그</p>
+                {post.tags.length > 0 ? (
+                  <p className="mt-3 flex flex-wrap gap-2">
+                    {post.tags.map((t) => (
+                      <span
+                        key={t}
+                        className="rounded-full border border-control px-3 py-1 font-[family-name:var(--font-jbmono)] text-[13px] text-ink [overflow-wrap:anywhere]"
+                      >
+                        #{t}
+                      </span>
+                    ))}
+                  </p>
+                ) : (
+                  <p className="mt-2 text-[14px] text-muted">태그가 없습니다.</p>
+                )}
               </div>
             </section>
-          )}
+
+            {related.length > 0 && (
+              <section aria-label="이어서 읽기" className="mt-10">
+                <p className="font-[family-name:var(--font-jbmono)] text-[12px] text-muted">이어서 읽기</p>
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  {related.map(({ post: r, shared }) => (
+                    <Link
+                      key={r.slug}
+                      href={`/writing/${r.slug}`}
+                      className="group rounded-[10px] border border-line p-5 transition-colors hover:bg-surface"
+                    >
+                      <span className="block font-[family-name:var(--font-jbmono)] text-[12px] text-muted">
+                        같은 태그 · {shared.slice(0, 2).map((t) => `#${t}`).join(" ")}
+                      </span>
+                      <span className="mt-2 block break-words text-[15px] font-semibold leading-snug text-ink underline-offset-4 group-hover:underline">
+                        {r.title}
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {(older || newer) && (
+              <nav aria-label="이전 글과 다음 글" className="mt-8 grid gap-3 sm:grid-cols-2">
+                {older ? (
+                  <Link
+                    href={`/writing/${older.slug}`}
+                    className="rounded-[10px] bg-surface px-[18px] py-4 transition-colors hover:bg-surface-hover"
+                  >
+                    <span className="block font-[family-name:var(--font-jbmono)] text-[12px] text-muted">이전 글</span>
+                    <span className="mt-1 block break-words text-[15px] font-semibold leading-[1.5] text-ink">
+                      {older.title}
+                    </span>
+                  </Link>
+                ) : (
+                  <span aria-hidden className="hidden sm:block" />
+                )}
+                {newer && (
+                  <Link
+                    href={`/writing/${newer.slug}`}
+                    className="rounded-[10px] bg-surface px-[18px] py-4 transition-colors hover:bg-surface-hover sm:text-right"
+                  >
+                    <span className="block font-[family-name:var(--font-jbmono)] text-[12px] text-muted">다음 글</span>
+                    <span className="mt-1 block break-words text-[15px] font-semibold leading-[1.5] text-ink">
+                      {newer.title}
+                    </span>
+                  </Link>
+                )}
+              </nav>
+            )}
+          </div>
         </div>
       </article>
     </>

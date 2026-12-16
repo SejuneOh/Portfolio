@@ -122,7 +122,7 @@ export default function ContactForm() {
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex items-center gap-1.5 rounded-[3px] border border-transparent bg-lime px-5 py-2.5 text-sm font-semibold text-[color:var(--lime-ink)] transition-colors hover:bg-[#CDEA55] disabled:cursor-not-allowed disabled:border-line disabled:bg-transparent disabled:text-muted"
+          className="inline-flex items-center gap-1.5 rounded-[3px] border border-transparent bg-lime px-5 py-2.5 text-sm font-semibold text-[color:var(--lime-ink)] transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:border-line disabled:bg-transparent disabled:text-muted"
         >
           {pending ? "보내는 중…" : "문의 보내기 →"}
         </button>

@@ -151,75 +151,101 @@
   border-bottom: 2px solid var(--lime);
 }
 
-@layer utilities {
+/*
+  팔레트 (#286). 종이색 지면 + 잉크 그린 강조색 하나. 라이트가 기본이고 다크를 함께 둔다.
+
+  변수 이름은 계측 콘솔 시절 그대로다. tailwind.config.js 가 bg-surface·text-muted·bg-lime
+  같은 유틸을 이 이름에 이어 두었고 화면 코드 전반이 그 유틸을 쓴다 — 이름을 바꾸면 전부
+  고쳐야 한다. 그래서 **이름은 역할로 읽는다.**
+    --lime      = 강조 면(버튼·활성 칩·불릿·포커스). 값은 이제 잉크 그린이다
+    --lime-ink  = 강조 면 위 글자색
+    --accent    = 링크·텍스트 액션 글자색
+
+  다크는 두 길로 켜진다.
+    1) 시스템이 다크이고 사용자가 라이트를 고르지 않았을 때 (prefers-color-scheme)
+    2) 사용자가 머리말의 전환 버튼으로 다크를 골랐을 때 (html[data-theme="dark"])
+  data-theme 는 app/layout.tsx 의 인라인 스크립트가 첫 페인트 전에 붙인다 — 그래야 깜빡이지 않는다.
+
+  대비 (지면 대비, WCAG): 본문 --text-body 13.9:1 / 11.9:1, 보조 --text-muted 5.9:1 / 6.9:1,
+  강조 --accent 5.2:1 / 8.6:1, 조작 경계 --control-border 3.2:1 / 3.6:1 (1.4.11 의 3:1 이상).
+*/
+:root {
+  color-scheme: light;
+  /* 명조 본문을 뺐다(#286). 예전 --font-serif 참조 자리는 본문 고딕을 쓴다 */
+  --font-serif: var(--font-display);
+  --bg: #faf9f6;
+  --surface: #f1efe9;
+  --surface-hover: #e9e6de;
+  --ink: #15171a;
+  --text-muted: #5d646c;
+  --text-body: #2a2d31;
+  --border: #e3e0d8;
+  --lime: #0f766e;
+  --lime-ink: #ffffff;
+  --lime-body: #ffffff;
+  --accent: #0f766e;
+  --accent-hover: #0b5d57;
+  --accent-soft: #e2f0ed;
+  --danger: #b42318;
+  --control-border: #8b9096;
+  /* 모눈 점·장식 선 */
+  --dot: #dcd8ce;
+  /* 글 소제목 앞 ## 기호(장식). 강조색을 지면에 섞은 옅은 단계 */
+  --hash: #6faaa3;
+  /* 차트 눈금선 (관리자 대시보드) */
+  --grid: #e3e0d8;
   /*
-    계측 콘솔(CONSOLE) 팔레트. 단일 다크 테마다 — 라이트 대응물은 없다.
-    변수 이름은 세이지 시절 그대로 유지한다. tailwind.config.js가 bg-surface·text-muted
-    같은 유틸을 이 이름에 이어 두었으므로, 이름을 바꾸면 화면 코드를 전부 고쳐야 한다.
+    코드 판. 라이트·다크 모두 어두운 판을 쓴다 — Shiki 테마(vitesse-dark)를 하나로 유지하고
+    토큰색 대비를 한 번만 검사하기 위해서다 (scripts/test-shiki-contrast.mjs 의 BG 와 같은 값).
   */
-  :root {
-    --bg: #070b0d;
-    --surface: #0c1216;
-    --surface-hover: #111a20;
-    --ink: #dde8ec;
-    --text-muted: #7c8f9a;
-    --text-body: #b9c6cc;
-    --border: #1e2c35;
-    --lime: #d8f26a;
-    --lime-ink: #0b0f11;
-    --lime-body: #0b0f11;
-    /*
-      강조색은 라임 하나. --accent는 링크·텍스트 액션의 글자색이며 본문색(--ink)과 같다.
-      색이 아니라 밑줄로 링크를 구분하는 규칙은 그대로다 (link-underline 참조).
-    */
-    --accent: #dde8ec;
-    --accent-hover: #f2f8fa;
-    /* 계기판 격자. #180에서 계측 배경이 쓴다 */
-    --grid: #16232b;
-    /*
-      계측 3채널. **셋 다 지금 쓰이고 있다.**
+  --code-bg: #16191c;
+}
 
-      components/console/instrumentBg.tsx 의 CHANNELS 배열이 토큰 이름을 **문자열로**
-      들고 있다가 getPropertyValue 로 읽어 파형 3개를 그린다.
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121416;
+  --surface: #1a1d20;
+  --surface-hover: #22262a;
+  --ink: #f3f5f7;
+  --text-muted: #98a1aa;
+  --text-body: #d5dadf;
+  --border: #2a2f34;
+  --lime: #5ec4b6;
+  --lime-ink: #0b1a18;
+  --lime-body: #0b1a18;
+  --accent: #5ec4b6;
+  --accent-hover: #7fd3c7;
+  --accent-soft: #163029;
+  --danger: #ff8a80;
+  --control-border: #66707a;
+  --dot: #2c3136;
+  --hash: #3c756e;
+  --grid: #2a2f34;
+  --code-bg: #16191c;
+}
 
-        const CHANNELS = [{ token: "--ch2" … }, { token: "--lime" … }, { token: "--ch3" … }]
-        withAlpha(root.getPropertyValue(c.token), c.fallback, c.alpha)
-
-      그래서 `git grep 'var(--ch3)'` 로는 잡히지 않는다. #222 에서 그렇게만 세다가
-      "참조 0" 이라고 적었고 검사에서 잡혔다. 죽은 토큰으로 오인해 지우면
-      getPropertyValue 가 빈 문자열을 주고 fallback 으로 조용히 넘어간다 — 화면은
-      그대로 보이지만 팔레트와 파형색의 연결이 끊긴다(withAlpha 위 주석 참조).
-
-      토큰이 코드에 들어오는 경로가 셋이다. 세려면 셋 다 봐야 한다.
-        1) CSS 의 var(--x)
-        2) tailwind.config 매핑을 통한 유틸 클래스 (bg-x 등, 임의값 문법 포함)
-        3) JS 문자열 리터럴 + getPropertyValue("--x")
-    */
-    --ch2: #4fd0d8;
-    --ch3: #f2a54a;
-    /*
-      오류. 강조색(라임)과 반드시 구분돼야 하므로 3채널 밖의 빨강을 따로 둔다.
-      지면(#070b0d) 대비 7.07:1 로 AA 본문 기준 4.5:1을 넘는다.
-      라임과 색상각이 66.6° 벌어져 있다 — 앰버(--ch3)와는 27.7°뿐이므로
-      색 하나에 의존하지 않는다. 오류 알림은 표식과 role="alert"을 함께 낸다.
-    */
-    --danger: #ff6b5e;
-    /*
-      **조작할 수 있는 것의 경계.** --border(#1e2c35)는 지면 대비 1.38:1로
-      WCAG 1.4.11(비텍스트 3:1)에 못 미친다. 밝은 지면 기준으로 고른 값이라 그렇다.
-      지면 대비 3.76:1.
-
-      #184에서 입력 필드·라디오용으로 들였고, #185 검수에서 같은 문제가 필터 칩·
-      아웃라인 버튼·복사 버튼에도 있다는 것이 나와 #229에서 그쪽까지 넓혔다.
-      이름이 --field-border였는데 필드만의 것이 아니게 되어 바꿨다.
-
-      **장식 경계는 --border 그대로 둔다** — 카드·구분선·격자. 전역으로 올리면
-      거의 안 보이는 실선이 만드는 계측 콘솔의 차분함이 사라진다(#229에서 A안으로 검토, 기각).
-
-      갈리는 기준: 요소 배경만으로 주변과 3:1 이상 구분되면 경계는 보조 수단이므로
-      --border로 충분하다. 구분되지 않아 경계가 유일한 단서면 이쪽을 쓴다.
-    */
-    --control-border: #54707f;
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #121416;
+    --surface: #1a1d20;
+    --surface-hover: #22262a;
+    --ink: #f3f5f7;
+    --text-muted: #98a1aa;
+    --text-body: #d5dadf;
+    --border: #2a2f34;
+    --lime: #5ec4b6;
+    --lime-ink: #0b1a18;
+    --lime-body: #0b1a18;
+    --accent: #5ec4b6;
+    --accent-hover: #7fd3c7;
+    --accent-soft: #163029;
+    --danger: #ff8a80;
+    --control-border: #66707a;
+    --dot: #2c3136;
+  --hash: #3c756e;
+  --grid: #2a2f34;
+    --code-bg: #16191c;
   }
 }
 
@@ -254,7 +280,7 @@
   /*
     Shiki 코드 하이라이트 — 다크 단일 테마(vitesse-dark).
     배경색은 여기서 지정하지 않는다. Shiki 가 <pre> 인라인 style 로 넣으므로 클래스 규칙이
-    이기지 못한다. components/blog/codeBlock.tsx 가 colorReplacements 로 --bg 를 넣는다.
+    이기지 못한다. components/blog/codeBlock.tsx 가 colorReplacements 로 --code-bg 를 넣는다.
   */
   .shiki {
     margin: 0;
@@ -298,4 +324,75 @@
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .animate-rise { animation: none !important; }
+}
+
+/*
+  표지(app/(cover)/page.tsx) 여는 연출 (#286). 한 번만 돈다.
+  타이핑 두 줄은 animation-fill-mode: backwards 다 — 끝난 뒤 clip-path 가 남으면 j 꼬리가 잘린다.
+  inset 은 글자 바깥까지(위 0.3em · 아래 0.35em · 좌우 0.2em) 넓혀 연출 중에도 자르지 않는다.
+*/
+@keyframes cover-type {
+  from { clip-path: inset(-0.3em 100% -0.35em -0.2em); }
+  to { clip-path: inset(-0.3em -0.2em -0.35em -0.2em); }
+}
+@keyframes cover-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes cover-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cover-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes cover-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+.cover-fade { animation: cover-in 0.5s ease 0.1s both; }
+.cover-type-1 { animation: cover-type 0.5s steps(4, end) 0.45s backwards; }
+.cover-type-2 { animation: cover-type 0.8s steps(6, end) 1.25s backwards; }
+.cover-cursor { animation: cover-in 0.01s linear 2.05s both, cover-blink 1.1s step-end 2.05s infinite; }
+.cover-rule { transform-origin: left center; animation: cover-draw 0.8s cubic-bezier(0.3, 0.7, 0.2, 1) 2.1s both; }
+.cover-rise-1 { animation: cover-up 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 2.25s both; }
+.cover-rise-2 { animation: cover-up 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 2.45s both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cover-fade, .cover-type-1, .cover-type-2, .cover-cursor, .cover-rule, .cover-rise-1, .cover-rise-2 {
+    animation: none;
+  }
+}
+
+/*
+  모눈 종이 판과 재단 표시 (#286). 목록 머리말·글 머리말에 쓴다.
+  재단 표시는 판의 네 모서리에 붙는 ㄱ자 선 — <span class="crop tl" /> 넷을 판 안에 둔다.
+  장식이므로 aria-hidden 으로 둔다.
+*/
+@utility paper {
+  position: relative;
+  background-image: radial-gradient(var(--dot) 1px, transparent 1.3px);
+  background-size: 16px 16px;
+  background-position: -1px -1px;
+}
+
+@layer components {
+  .crop {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-color: var(--text-muted);
+    border-style: solid;
+    pointer-events: none;
+  }
+  .crop.tl { top: -1px; left: -1px; border-width: 1.5px 0 0 1.5px; }
+  .crop.tr { top: -1px; right: -1px; border-width: 1.5px 1.5px 0 0; }
+  .crop.bl { bottom: -1px; left: -1px; border-width: 0 0 1.5px 1.5px; }
+  .crop.br { bottom: -1px; right: -1px; border-width: 0 1.5px 1.5px 0; }
+}
+
+/*
+  코드 줄 번호 (#286). Shiki 가 줄마다 <span class="line"> 을 내므로 CSS 카운터로 번호를 붙인다.
+  번호는 선택·복사되지 않는다(::before). 색 #7d858f 는 코드 판 대비 4.6:1.
+*/
+.code-ln code { counter-reset: ln; }
+.code-ln .line::before {
+  counter-increment: ln;
+  content: counter(ln);
+  display: inline-block;
+  width: 2em;
+  margin-right: 1.2em;
+  text-align: right;
+  color: #7d858f;
+  user-select: none;
 }

@@ -1,4 +1,5 @@
 import ContactForm from "../../../components/contact/contactForm"
+import ProtectedEmail from "../../../components/protectedEmail"
 
 export const metadata = { title: "Contact" }
 
@@ -58,9 +59,7 @@ export default function Contact() {
           <div className="mt-4 space-y-2 text-sm leading-relaxed text-ink">
             <p>
               <span className="text-muted">Email. </span>
-              <a href="mailto:etry0715@gmail.com" className="link-underline">
-                etry0715@gmail.com
-              </a>
+              <ProtectedEmail className="link-underline" />
             </p>
             <p>
               <span className="text-muted">GitHub. </span>

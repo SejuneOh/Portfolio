@@ -1,22 +1,30 @@
 "use client"
 
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import Link from "next/link"
 import { readingMinutes, type Post } from "../lib/posts"
+import { fmtDay } from "../lib/date"
+import CropMarks from "./site/cropMarks"
 
 const ALL = "All"
 
+// 태그 필터 줄에 내는 최대 개수 — 많이 쓰인 순. 나머지는 검색으로 찾는다.
+const TAG_CAP = 12
+
 /*
-  글 목록. 전폭 단일 컬럼이다 — 사이드 레일을 두지 않는다.
+  글 목록 — 색인 (#286).
 
-  목록은 스캔하는 화면이라 본문을 읽는 동안 곁눈으로 볼 정보가 없다. 그래서
-  Topics 는 제목 아래 필터 칩 행으로 올리고, RSS 는 다 훑은 뒤에 나오도록 목록
-  하단에 둔다. 목록 화면의 필터를 위로 모으는 것은 화면 골격 결정(#154)이며,
-  Work 목록도 같은 문법을 쓰게 된다(그쪽은 아직 구 디자인이다).
+  머리말은 모눈 종이 판 하나에 제목·검색과 현황표를 둔다. 현황표의 수는 모두 실제 집계다.
+  그 아래 분류 탭(밑줄)과 태그 필터, 연도별 색인이 온다.
 
-  Pinned 여부를 나타내는 데이터가 없으므로 **가장 최근 글**을 그 자리에 놓고,
-  아래 리스트에서 제외해 중복을 피한다. 필터가 걸리면 Pinned 카드를 감추고
-  목록만 보여준다 — RSS 카드는 어느 상태에서든 남는다.
+  색인 한 줄: [날짜] [제목 · 요약 · 태그] [분류 · 분량]
+  날짜를 왼쪽 고정폭 칸에 세우는 이유는 예전과 같다 — 제목 오른쪽에 붙이면 제목 길이에 따라
+  흔들려 시간 축으로 훑을 수 없다.
+
+  예전의 Pinned 라임 카드는 뺐다. 고정 여부 데이터가 없어 "가장 최근 글" 을 그 자리에 두었는데,
+  색인에서는 맨 위 줄이 이미 그 글이다.
+
+  필터 셋(분류·태그·검색)은 함께 걸린다. 걸린 결과가 0이면 그렇다고 말하고 필터를 풀 길을 준다.
 */
 export default function BlogIndex({
   posts,
@@ -25,235 +33,235 @@ export default function BlogIndex({
   posts: Post[]
   categories: string[]
 }) {
-  const [active, setActive] = useState(ALL)
+  const [category, setCategory] = useState(ALL)
+  const [tag, setTag] = useState<string | null>(null)
+  const [query, setQuery] = useState("")
 
-  const filtered = active === ALL ? posts : posts.filter((p) => p.category === active)
+  const tagCounts = useMemo(() => {
+    const m = new Map<string, number>()
+    for (const p of posts) for (const t of p.tags) m.set(t, (m.get(t) ?? 0) + 1)
+    return [...m.entries()].sort((a, b) => b[1] - a[1])
+  }, [posts])
 
-  // Pinned 카드는 `전체`에서만 노출한다. 그때만 리스트에서 그 글을 뺀다.
-  const pinned = active === ALL ? filtered[0] : undefined
-  const list = pinned ? filtered.slice(1) : filtered
+  const q = query.trim().toLowerCase()
+  const filtered = posts.filter((p) => {
+    if (category !== ALL && p.category !== category) return false
+    if (tag && !p.tags.includes(tag)) return false
+    if (!q) return true
+    return [p.title, p.summary, p.category, ...p.tags].some((s) => s?.toLowerCase().includes(q))
+  })
 
-  // 칩 카운트는 실제 집계다. 디자인의 숫자는 예시였다.
+  // 연도별로 묶는다. getPosts() 가 날짜 내림차순이므로 등장 순서가 곧 최신순이다.
+  const years: { year: string; posts: Post[] }[] = []
+  for (const p of filtered) {
+    const y = p.date ? fmtDay(p.date).slice(0, 4) : "날짜 없음"
+    const last = years[years.length - 1]
+    if (last && last.year === y) last.posts.push(p)
+    else years.push({ year: y, posts: [p] })
+  }
+
   const countOf = (c: string) =>
     c === ALL ? posts.length : posts.filter((p) => p.category === c).length
+  const reset = () => {
+    setCategory(ALL)
+    setTag(null)
+    setQuery("")
+  }
 
-  /*
-    채널 스트립 값. 전부 실제 집계다.
-    categories 는 첫 항목이 ALL 이므로 주제 수는 하나를 뺀다.
-  */
-  const topicCount = Math.max(0, categories.length - 1)
-  const tagCount = new Set(posts.flatMap((p) => p.tags)).size
+  const stats: { k: string; v: React.ReactNode }[] = [
+    { k: "글", v: `${posts.length}편` },
+    { k: "분류", v: `${Math.max(0, categories.length - 1)}개` },
+    { k: "태그", v: `${tagCounts.length}개` },
+    { k: "최근 글", v: posts[0]?.date ? fmtDay(posts[0].date) : "—" },
+    {
+      k: "구독",
+      v: (
+        <a href="/feed.xml" className="text-accent hover:underline">
+          RSS
+        </a>
+      ),
+    },
+  ]
 
   return (
     <>
-      <header className="pb-8">
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <h1 className="text-[52px] font-bold leading-[1.05] tracking-[-0.03em] text-ink">
-            WRITING
-          </h1>
-          <p className="max-w-[46ch] text-[15px] leading-[1.8] text-muted">
-            실무에서 부딪힌 문제와 해결 과정을 성능·안정성·아키텍처 중심으로 정리합니다.
+      <header className="paper grid gap-8 border border-line px-5 py-7 md:grid-cols-[minmax(0,1fr)_260px] md:items-end md:gap-12 md:px-8 md:py-9">
+        <CropMarks />
+        <div className="min-w-0">
+          <p className="font-[family-name:var(--font-jbmono)] text-[13px] font-semibold text-accent">
+            INDEX · 글 색인
           </p>
+          <h1 className="mt-2 font-title text-[28px] font-semibold leading-[1.25] tracking-[-0.03em] text-ink md:text-[38px]">
+            실무에서 부딪힌 문제를
+            <br />
+            수치와 코드로 기록합니다
+          </h1>
+          <label htmlFor="post-search" className="sr-only">
+            글 검색
+          </label>
+          <input
+            id="post-search"
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="제목·요약·태그로 찾기"
+            className="mt-6 h-12 w-full rounded-[10px] border border-control bg-page px-4 text-[16px] text-ink placeholder:text-muted"
+          />
         </div>
 
-        {/*
-          채널 스트립 — 목록 화면의 계기판 상단 표시부. 홈과 Work 목록이 이미 쓴다.
-          값이 0 인 채널도 낸다. 0 이라는 사실 자체가 정보다.
-
-          markup 은 Work 목록(app/(site)/work/page.tsx)을 따른다 — 표시등에 shrink-0,
-          라벨에 min-w-0, 좁은 폭에서는 세로로 쌓는다. 홈 버전에는 그 처리가 없어
-          320px 에서 표시등이 폭 0 으로 눌리는 결함이 남아 있다(#207).
-
-          표시등은 **값이 있으면 켠다.** Work 는 Live 채널에만 lit 을 주는데,
-          그쪽 Live 는 "진행 중인 케이스가 있다"는 뜻이라 같은 규칙의 특수한 경우다.
-        */}
-        <div className="mt-7 grid grid-cols-1 border border-line bg-surface font-[family-name:var(--font-jbmono)] sm:grid-cols-3">
-          {[
-            { label: "Posts", value: posts.length },
-            { label: "Topics", value: topicCount },
-            { label: "Tags", value: tagCount },
-          ].map((ch, i) => (
+        <dl aria-label="블로그 현황" className="border-[1.5px] border-ink bg-page px-3 text-[14px]">
+          {stats.map((s, i) => (
             <div
-              key={ch.label}
-              className={`flex items-center gap-2 px-4 py-2.5 ${
-                i < 2 ? "border-b border-line sm:border-b-0 sm:border-r" : ""
+              key={s.k}
+              className={`flex items-baseline justify-between gap-3 py-2.5 ${
+                i < stats.length - 1 ? "border-b border-line" : ""
               }`}
             >
-              <span
-                aria-hidden
-                className={`inline-block h-1.5 w-1.5 shrink-0 rounded-full ${
-                  ch.value > 0 ? "bg-lime" : "bg-line"
-                }`}
-              />
-              <span className="min-w-0 text-[10.5px] uppercase tracking-[0.18em] text-muted">
-                {ch.label}
-              </span>
-              <span className="ml-auto shrink-0 text-[13px] text-ink">{ch.value}</span>
+              <dt className="font-[family-name:var(--font-jbmono)] text-[12px] text-muted">{s.k}</dt>
+              <dd className="font-semibold text-ink">{s.v}</dd>
             </div>
           ))}
-        </div>
+        </dl>
       </header>
 
-      {/*
-        Topics — 필터 칩 행. 활성 칩만 라임.
-        카테고리가 `All` 하나뿐이면(글이 없거나 전부 분류 미지정) 고를 것이 없어
-        `All 0` 칩과 보더만 남으므로 행 자체를 렌더하지 않는다.
-      */}
+      {/* 분류 탭. 분류가 하나도 없으면(전체만 있으면) 고를 것이 없어 내지 않는다 */}
       {categories.length > 1 && (
-      <div className="flex flex-wrap gap-2 border-b border-line pb-4">
-        {categories.map((c) => {
-          const on = active === c
-          return (
-            <button
-              key={c}
-              type="button"
-              onClick={() => setActive(c)}
-              aria-pressed={on}
-              /*
-                분류 이름도 Notion select 의 자유 문자열이다. 이 칩 행은 가로 스크롤이 아니라
-                flex-wrap 이므로 긴 값이 들어오면 행이 넘친다 (#214).
-                inline-flex 이므로 chip 유틸과 같은 이유로 overflow-wrap:anywhere 를 쓴다.
-
-                비선택 칩의 테두리는 border-control 이다. 배경이 없어 테두리가 '누를 수 있다'의
-                유일한 단서인데 border-line(1.38:1)은 WCAG 1.4.11(3:1)에 못 미친다 (#229).
-              */
-              className={
-                on
-                  ? "inline-flex max-w-full items-center gap-1.5 rounded-[3px] bg-lime px-4 py-1.5 text-[13.5px] font-semibold text-[color:var(--lime-ink)] transition-colors [overflow-wrap:anywhere] hover:bg-[#CDEA55]"
-                  : "inline-flex max-w-full items-center gap-1.5 rounded-[3px] border border-control px-4 py-1.5 text-[13.5px] text-ink transition-colors [overflow-wrap:anywhere] hover:bg-surface-hover"
-              }
-            >
-              {c}
-              <span className="opacity-60">{countOf(c)}</span>
-            </button>
-          )
-        })}
-      </div>
-      )}
-
-      {filtered.length === 0 ? (
-        <p className="py-16 text-center text-sm text-muted">아직 작성된 글이 없습니다.</p>
-      ) : (
-        <>
-          {/* Pinned 라임 카드 */}
-          {pinned && (
-            <Link
-              href={`/writing/${pinned.slug}`}
-              className="group mt-6 block rounded-[3px] bg-lime p-[26px] transition-colors hover:bg-[#CDEA55]"
-              style={{ color: "var(--lime-body)" }}
-            >
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="inline-flex items-center rounded-[3px] bg-page px-3 py-1 text-[11px] font-semibold text-ink">
-                  Pinned
-                </span>
-                <span className="eyebrow" style={{ color: "var(--lime-ink)" }}>
-                  {[pinned.date, `${readingMinutes(pinned)}분 읽기`].filter(Boolean).join(" · ")}
-                </span>
-              </div>
-
-              {/* 제목·요약은 Notion 자유 문자열이라 공백 없는 긴 토큰이 들어올 수 있다 (#214) */}
-              <h2
-                className="mt-4 break-words text-[30px] font-bold leading-[1.22]"
-                style={{ color: "var(--lime-ink)" }}
+        <nav aria-label="분류" className="mt-8 flex gap-6 overflow-x-auto border-b border-line md:gap-7">
+          {categories.map((c) => {
+            const on = category === c
+            return (
+              <button
+                key={c}
+                type="button"
+                onClick={() => setCategory(c)}
+                aria-pressed={on}
+                className={`shrink-0 py-2.5 text-[15px] transition-colors ${
+                  on
+                    ? "font-bold text-ink shadow-[inset_0_-2px_0_var(--accent)]"
+                    : "text-muted hover:text-ink"
+                }`}
               >
-                {pinned.title}
-              </h2>
-              {pinned.summary && (
-                <p className="mt-3 break-words text-[14.5px] leading-[1.8]">{pinned.summary}</p>
-              )}
-
-              <div className="mt-6 flex items-center justify-between gap-4">
-                <div className="flex flex-wrap gap-1.5">
-                  {pinned.tags.map((t) => (
-                    <span
-                      key={t}
-                      className="inline-flex items-center rounded-[3px] bg-black/10 px-2.5 py-0.5 text-xs font-medium"
-                      style={{ color: "var(--lime-ink)" }}
-                    >
-                      {t}
-                    </span>
-                  ))}
-                </div>
-                <span
-                  aria-hidden
-                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-page text-ink transition-colors group-hover:bg-surface-hover"
-                >
-                  ⟶
+                {c === ALL ? "전체" : c}{" "}
+                <span className="font-[family-name:var(--font-jbmono)] text-[12px] text-muted">
+                  {countOf(c)}
                 </span>
-              </div>
-            </Link>
-          )}
-
-          {/*
-            텍스트 리스트 — 날짜 축.
-            날짜를 제목 오른쪽에 붙여 두면 제목 길이에 따라 좌우로 흔들려서 훑을 수 없다.
-            고정폭 칸으로 왼쪽에 세우면 날짜가 세로로 정렬돼 시간 축이 된다.
-            홈 로그 축의 112px 날짜 컬럼과 같은 폭을 쓴다.
-
-            모바일은 grid-cols-1 로 단순히 쌓는다. md: 에만 컬럼을 주면 자동배치가
-            어긋나는 함정(#181)이 있는데, 단일 컬럼에서는 그 여지가 없다.
-
-            상태 점은 두지 않는다. 목록의 모든 글이 같은 상태여서 점이 늘 같은 모양이면
-            정보를 주지 않는 장식이 된다 — 홈 로그 축의 점은 진행 중인 케이스를 가릴 때만
-            뜻이 있다.
-          */}
-          {list.length > 0 && (
-            <div className="mt-2">
-              {list.map((post) => (
-                <Link
-                  key={post.slug}
-                  href={`/writing/${post.slug}`}
-                  className="group grid grid-cols-1 gap-x-6 gap-y-1.5 border-b border-line py-5 transition-colors hover:bg-surface-hover md:grid-cols-[112px_minmax(0,1fr)]"
-                >
-                  {post.date ? (
-                    <time
-                      dateTime={post.date}
-                      className="font-[family-name:var(--font-jbmono)] text-[11.5px] leading-[1.5] text-muted md:mt-[5px]"
-                    >
-                      {post.date}
-                    </time>
-                  ) : (
-                    <span aria-hidden />
-                  )}
-
-                  <div className="min-w-0">
-                    <h2 className="break-words text-[18px] font-bold leading-[1.4] text-ink underline-offset-4 group-hover:underline group-hover:decoration-lime group-hover:decoration-2">
-                      {post.title}
-                    </h2>
-                    {post.summary && (
-                      <p className="mt-1.5 break-words text-[14px] leading-[1.8] text-muted">
-                        {post.summary}
-                      </p>
-                    )}
-                    <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                      <span className="eyebrow text-muted">{readingMinutes(post)}분 읽기</span>
-                      <div className="flex flex-wrap gap-1.5">
-                        {post.tags.map((t) => (
-                          <span key={t} className="chip">
-                            {t}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
-
-        </>
+              </button>
+            )
+          })}
+        </nav>
       )}
 
       {/*
-        RSS 판 — 목록 하단. 다 훑은 뒤 구독을 권한다.
-        빈 상태 분기 밖에 둔다. getPosts() 는 Notion 미설정·실패 시 빈 배열을
-        반환하므로 글 0편은 운영 중 도달하는 경로이고, 그때 구독 경로까지
-        사라지면 화면에 남는 것이 안내 문구 하나뿐이다.
+        태그 필터. 하나만 고른다 — 다시 누르면 풀린다.
+        태그는 Notion multi_select 의 자유 문자열이라 공백 없는 긴 값이 들어올 수 있다.
+        버튼이 inline-flex 이므로 chip 유틸과 같은 이유로 overflow-wrap:anywhere 를 쓴다 (#214).
       */}
-      <div className="card-ink mt-8 flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+      {tagCounts.length > 0 && (
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <span className="mr-1 font-[family-name:var(--font-jbmono)] text-[12px] text-muted">태그</span>
+          {tagCounts.slice(0, TAG_CAP).map(([t, n]) => {
+            const on = tag === t
+            return (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setTag(on ? null : t)}
+                aria-pressed={on}
+                className={`inline-flex min-h-9 max-w-full items-center gap-1.5 rounded-full border px-3 font-[family-name:var(--font-jbmono)] text-[13px] transition-colors [overflow-wrap:anywhere] ${
+                  on
+                    ? "border-lime bg-lime text-[color:var(--lime-ink)]"
+                    : "border-control text-ink hover:bg-surface-hover"
+                }`}
+              >
+                #{t}
+                <span className="opacity-70">{n}</span>
+              </button>
+            )
+          })}
+        </div>
+      )}
+
+      {posts.length === 0 ? (
+        <p className="py-16 text-center text-sm text-muted">아직 작성된 글이 없습니다.</p>
+      ) : filtered.length === 0 ? (
+        <div className="py-16 text-center text-sm text-muted">
+          <p>조건에 맞는 글이 없습니다.</p>
+          <button type="button" onClick={reset} className="mt-3 text-accent underline underline-offset-4">
+            필터 모두 풀기
+          </button>
+        </div>
+      ) : (
+        <div className="mt-10 space-y-12">
+          {years.map(({ year, posts: ps }) => (
+            <section
+              key={year}
+              aria-label={`${year}년 글`}
+              className="grid gap-3 md:grid-cols-[96px_minmax(0,1fr)] md:gap-8"
+            >
+              <h2 className="self-start border-t-2 border-lime pt-2 font-[family-name:var(--font-jbmono)] text-[24px] font-medium leading-none tracking-[-0.02em] text-accent md:text-[30px]">
+                {year}
+              </h2>
+              <div className="min-w-0 border-t border-line">
+                {ps.map((p) => (
+                  <Link
+                    key={p.slug}
+                    href={`/writing/${p.slug}`}
+                    className="group grid grid-cols-1 gap-x-6 gap-y-1 border-b border-line py-5 md:grid-cols-[64px_minmax(0,1fr)_96px] md:items-baseline"
+                  >
+                    {p.date ? (
+                      <time
+                        dateTime={p.date}
+                        className="font-[family-name:var(--font-jbmono)] text-[13px] text-muted transition-colors group-hover:text-accent"
+                      >
+                        {fmtDay(p.date).slice(5)}
+                      </time>
+                    ) : (
+                      <span aria-hidden />
+                    )}
+                    <span className="min-w-0">
+                      {/* 제목·요약은 Notion 자유 문자열이라 긴 토큰을 끊는다 (#214) */}
+                      <span className="block break-words text-[19px] font-bold leading-[1.45] text-ink underline-offset-4 group-hover:underline group-hover:decoration-[var(--accent)] group-hover:decoration-2">
+                        {p.title}
+                      </span>
+                      {p.summary && (
+                        <span className="mt-1 block break-words text-[15px] leading-[1.65] text-muted">
+                          {p.summary}
+                        </span>
+                      )}
+                      {p.tags.length > 0 && (
+                        <span className="mt-2 flex flex-wrap gap-x-3 gap-y-1 font-[family-name:var(--font-jbmono)] text-[12px] text-muted">
+                          {p.tags.map((t) => (
+                            <span key={t} className="[overflow-wrap:anywhere]">
+                              #{t}
+                            </span>
+                          ))}
+                        </span>
+                      )}
+                    </span>
+                    <span className="font-[family-name:var(--font-jbmono)] text-[12px] text-muted md:text-right">
+                      {p.category && (
+                        <span className="font-semibold text-accent [overflow-wrap:anywhere] md:block">
+                          {p.category}
+                        </span>
+                      )}
+                      <span className="ml-3 md:ml-0">{readingMinutes(p)}분</span>
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+      )}
+
+      {/*
+        구독 안내 — 목록 하단. getPosts() 는 Notion 미설정·실패 시 빈 배열을 반환하므로
+        글 0편도 운영 중 도달하는 경로이고, 그때도 구독 경로가 남아야 한다.
+      */}
+      <div className="mt-14 flex flex-col gap-4 border-t-[3px] border-double border-ink pt-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <p className="eyebrow text-muted">Subscribe</p>
-          <p className="mt-2 text-[14.5px] font-semibold text-ink">새 글을 리더로 받아보세요</p>
+          <p className="font-[family-name:var(--font-jbmono)] text-[12px] text-muted">구독</p>
+          <p className="mt-1 text-[15px] font-semibold text-ink">새 글을 RSS 리더로 받아보세요</p>
         </div>
         <a href="/feed.xml" className="btn-lime shrink-0">
           /feed.xml →

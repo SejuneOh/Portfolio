@@ -64,7 +64,7 @@ export default function ProjectForm({ initial = {} }: { initial?: ProjectFormIni
         <Field label="프로젝트명(경험)" name="name" placeholder="예: 멀티플랫폼 메시징 백엔드" required defaultValue={initial.name} />
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="대분류 그룹 (group)" name="group" placeholder="예: Omni 메시징 백엔드 (비우면 단독 프로젝트)" defaultValue={initial.group} />
+          <Field label="대분류 그룹 (group)" name="group" placeholder="예: 멀티채널 메시징 백엔드 (비우면 단독 프로젝트)" defaultValue={initial.group} />
           <Field label="라이브 URL" name="liveUrl" placeholder="https://…" defaultValue={initial.liveUrl} />
         </div>
 

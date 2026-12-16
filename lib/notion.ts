@@ -81,10 +81,11 @@ function mapExperience(data: NotionPage): Experience {
 }
 
 // 대분류 이름 → 깔끔한 ascii slug. 미등록 그룹은 인코딩으로 폴백.
+// 이름과 주소에 내부 서비스명을 쓰지 않는다 (#284). 옛 주소는 next.config.js 에서 넘겨준다.
 const GROUP_SLUGS: Record<string, string> = {
-  "CloudHospital.Api 백엔드": "cloudhospital-api",
-  "Omni 메시징 백엔드": "omni",
-  "EhrApi 이벤트 백엔드": "ehrapi",
+  "병원 SaaS 플랫폼 백엔드": "hospital-saas-api",
+  "멀티채널 메시징 백엔드": "messaging-platform",
+  "EHR 이벤트 백엔드": "ehr-event-backend",
 }
 function groupSlug(name: string): string {
   return GROUP_SLUGS[name] ?? encodeURIComponent(name)

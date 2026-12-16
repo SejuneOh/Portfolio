@@ -35,7 +35,7 @@ export interface WhatIDoItem {
 export const whatIDo: WhatIDoItem[] = [
   {
     title: "실시간 채팅/메시징 백엔드 오너십",
-    body: "SignalR 이벤트 엔진 → WhatsApp·LINE·WeChat 통합 → 독립 플랫폼(Omni) 재구축. 프로덕션 8개 병원 테넌트 운영.",
+    body: "SignalR 이벤트 엔진 → WhatsApp·LINE·WeChat 통합 → 독립 플랫폼 재구축. 여러 병원 고객사 프로덕션 운영.",
   },
   {
     title: "대용량 API 성능·안정성 개선",

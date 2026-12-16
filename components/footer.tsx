@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { NAV, CONTACT } from "../lib/nav"
+import ProtectedEmail from "./protectedEmail"
 
 // 라벨을 여기서 따로 들고 있으면 상단 내비와 갈라진다. 한 곳(lib/nav.ts)만 본다.
 const nav = [...NAV, CONTACT]
@@ -40,12 +41,7 @@ export default function Footer() {
             "고정폭"만 요구됐다. eyebrow 유틸은 대문자 변환과 넓은 자간을 함께 걸어
             이메일 주소를 ETRY0715@GMAIL.COM 으로 만들므로 여기서는 쓰지 않는다.
           */}
-          <a
-            href="mailto:etry0715@gmail.com"
-            className="font-[family-name:var(--font-jbmono)] text-[12.5px] text-muted transition-colors hover:text-ink"
-          >
-            etry0715@gmail.com
-          </a>
+          <ProtectedEmail className="font-[family-name:var(--font-jbmono)] text-[12.5px] text-muted transition-colors hover:text-ink" />
           <div className="flex items-center gap-3">
             {/* 히어로에서 내려온 RSS. 구독은 이력서와 같은 무게가 아니다. */}
             <a

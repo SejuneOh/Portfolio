@@ -17,6 +17,6 @@ export const metadata = {
   그래서 이 페이지에 try/catch 가 없고, env 가 없는 로컬·프리뷰에서도 그대로 뜬다.
 */
 export default async function Resume() {
-  const { data } = await getResume()
+  const { data } = await getResume(false, "public")
   return <ResumeDoc data={data} />
 }

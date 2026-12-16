@@ -2,6 +2,7 @@ import Link from "next/link"
 import { intro } from "../../../components/home/homeData"
 import { getResume } from "../../../lib/notionResume"
 import type { ResumeSkillRow } from "../../../lib/resumeData"
+import ProtectedEmail from "../../../components/protectedEmail"
 
 /*
   스킬은 이력서와 **같은 출처**를 읽는다 (#260 이 목표한 것).
@@ -63,7 +64,7 @@ const timeline: { org: string; period?: string; body: string }[] = [
 
 export default async function About() {
   // 실패하면 코드 폴백으로 떨어진다(getResume 은 던지지 않는다). 화면은 항상 뜬다.
-  const { data } = await getResume()
+  const { data } = await getResume(false, "public")
   const skills = toSkillCard(data.skills)
 
   return (
@@ -204,7 +205,7 @@ export default async function About() {
         <div className="card p-6">
           <p className="eyebrow text-muted">Contact</p>
           <div className="mt-3 space-y-1.5 font-[family-name:var(--font-jbmono)] text-[13px] leading-relaxed text-ink">
-            <p>etry0715@gmail.com</p>
+            <p><ProtectedEmail /></p>
             <p>github.com/SejuneOh</p>
             <p>Seoul, Korea</p>
           </div>

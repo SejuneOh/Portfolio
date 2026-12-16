@@ -4,6 +4,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
 import { NAV, CONTACT, isNavActive } from "../lib/nav"
+import ProtectedEmail from "./protectedEmail"
 
 // 모바일(md 미만) 전용 상단 바 + 햄버거 드로어.
 // 데스크톱에서는 렌더 자체를 숨긴다(md:hidden). TopNav 가 데스크톱을 담당.
@@ -155,7 +156,7 @@ export default function MobileHeader() {
               )
             })}
             <div className="mt-auto space-y-1.5 border-t border-line pt-4 text-[13px] leading-relaxed text-muted">
-              <p>Email. etry0715@gmail.com</p>
+              <p>Email. <ProtectedEmail /></p>
               <p>GitHub. github.com/SejuneOh</p>
               <p>Location. Seoul, Korea</p>
             </div>

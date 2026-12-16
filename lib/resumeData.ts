@@ -101,6 +101,11 @@ export interface ResumeData {
   footer: [string, string]
 }
 
+/*
+  이 내용은 **공개용**이다 (#284). Notion 에 공개용 행이 없을 때 /about · /about/resume 가 그린다.
+  공개 저장소에 있고 검색엔진에 색인되므로 내부 이름·사내 번호·회사 규모를 넣지 않는다
+  (lib/resumeSensitive.ts 가 저장 때 같은 것을 막는다). 상세 내용은 Notion 상세용 행에만 둔다.
+*/
 export const resumeData: ResumeData = {
   header: {
     eyebrow: "Backend Engineer · Fullstack",
@@ -109,7 +114,7 @@ export const resumeData: ResumeData = {
     tagline:
       "C#/.NET으로 서버를 만듭니다. 지금은 병원 도메인 SaaS의 메시징 백엔드를 맡고 있습니다. 맡은 기능은 설계부터 운영까지 직접 봅니다.",
     contacts: [
-      { text: "etry0715@gmail.com", href: "mailto:etry0715@gmail.com" },
+      { text: "연락하기", href: "/contact" },
       { text: "github.com/SejuneOh", href: "https://github.com/SejuneOh" },
       { text: "경력 7년 6개월" },
     ],
@@ -120,7 +125,7 @@ export const resumeData: ResumeData = {
       from: "91s",
       arrow: true,
       value: "0.04s",
-      label: ["병원 목록 API 응답", "쿼리 최적화 (#11165)"],
+      label: ["병원 목록 API 응답", "쿼리 최적화"],
     },
     {
       value: "−97",
@@ -191,15 +196,15 @@ export const resumeData: ResumeData = {
       star: true,
       name: "멀티플랫폼 메시징 플랫폼 설계·소유",
       when: "· 2024.09~현재",
-      desc: "상담 채팅 백엔드를 이벤트 엔진 구축부터 독립 서비스 분리까지 소유. 프로덕션에서 8개 병원 테넌트가 쓴다.",
+      desc: "상담 채팅 백엔드를 이벤트 엔진 구축부터 독립 서비스 분리까지 소유. 여러 병원 고객사가 프로덕션에서 쓴다.",
       bullets: [
         {
           year: "2024",
-          text: "실시간 채팅 이벤트 엔진(CloudHospital.MessageBroker)을 단독 구축하고 WhatsApp Chat API를 통합 — SignalR로 상담원 입·퇴장·메시지·핸드오프 이벤트를 처리하고, 세션 CRUD·웹훅·**상담원 이관**까지 동작",
+          text: "실시간 채팅 이벤트 엔진을 단독 구축하고 WhatsApp Chat API를 통합 — SignalR로 상담원 입·퇴장·메시지·핸드오프 이벤트를 처리하고, 세션 CRUD·웹훅·**상담원 이관**까지 동작",
         },
         {
           year: "2025",
-          text: "메인 API의 채팅 서브시스템을 **단독 소유**(연 153 PR) — 플랫폼에 종속되지 않는 ChatSession 도메인 모델(활성·만료 분리), 중복 세션 방지, 교차병원 세션 관리, Cosmos DB 쿼리를 클라이언트측에서 서버측으로 이전",
+          text: "메인 API의 채팅 서브시스템을 **단독 소유** — 플랫폼에 종속되지 않는 ChatSession 도메인 모델(활성·만료 분리), 중복 세션 방지, 교차병원 세션 관리, Cosmos DB 쿼리를 클라이언트측에서 서버측으로 이전",
         },
         {
           year: "2025",
@@ -207,7 +212,7 @@ export const resumeData: ResumeData = {
         },
         {
           year: "2026",
-          text: "채팅 백엔드를 독립 서비스 **Omni**로 재플랫폼 — .NET 10, DDD/CQRS(MediatR), MassTransit + RabbitMQ 이벤트 기반, EF Core 10 멀티 스키마, WhatsApp·LINE·WeChat 통합(Refit·HMAC-SHA256 웹훅)",
+          text: "채팅 백엔드를 **독립 서비스**로 재플랫폼 — .NET 10, DDD/CQRS(MediatR), MassTransit + RabbitMQ 이벤트 기반, EF Core 10 멀티 스키마, WhatsApp·LINE·WeChat 통합(Refit·HMAC-SHA256 웹훅)",
         },
         {
           year: "2026",
@@ -224,11 +229,11 @@ export const resumeData: ResumeData = {
       bullets: [
         {
           year: "2024",
-          text: "의사·병원 도메인 API와 Azure Cognitive Search 문서모델을 동기화하고, Doctors V3 응답 페이로드에서 약 **1,800줄**을 제거",
+          text: "의사·병원 도메인 API와 Azure Cognitive Search 문서모델을 동기화하고, 의사 목록 API 응답 페이로드에서 약 **1,800줄**을 제거",
         },
         {
           year: "2026",
-          text: "병원 목록 API의 카테시안 폭발(단일 쿼리 1.38억 row)을 찾아 EF Core ProjectTo + AsSplitQuery 로 분리 — `91초 → 0.04초`, 180초에 타임아웃 나던 v2는 0.26초",
+          text: "병원 목록 API의 카테시안 폭발(단일 쿼리 1억 row 이상)을 찾아 EF Core ProjectTo + AsSplitQuery 로 분리 — `91초 → 0.04초`, 180초에 타임아웃 나던 v2는 0.26초",
         },
         // 아래 둘은 연도를 모른다 — 원본에도 표시가 없었고 지어내지 않는다 (#256).
         {
@@ -258,14 +263,14 @@ export const resumeData: ResumeData = {
     {
       kind: "project",
       star: true,
-      name: "AI 번역 신뢰성 · EhrApi 이벤트 파이프라인",
+      name: "AI 번역 신뢰성 · EHR 이벤트 파이프라인",
       when: "· 2026",
       bullets: [
         {
           text: "희귀 언어 의료 용어의 번역 실패 원인을 4단계로 규명 → Semantic Kernel 전사를 **GPT-4.x에서 GPT-5.4로 이전**, 토큰 상한으로 무한 반복을 차단",
         },
         {
-          text: "신규 구축에 참여한 EhrApi(.NET 10 · FHIR)에 MassTransit 이벤트 발행 파이프라인(CQRS 핸들러 5개)과 HIPAA 감사 로그 커밋 순서 제어를 구현 — **테스트 999개 전량 통과**",
+          text: "신규 구축에 참여한 EHR 연동 API(.NET 10 · FHIR)에 MassTransit 이벤트 발행 파이프라인(CQRS 핸들러 5개)과 HIPAA 감사 로그 커밋 순서 제어를 구현 — **테스트 999개 전량 통과**",
         },
       ],
     },

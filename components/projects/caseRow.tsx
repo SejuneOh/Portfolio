@@ -108,7 +108,7 @@ export default function CaseRow({ data }: { data: ProjectGroup }) {
         {meta && <p className="eyebrow mt-3 text-muted">{meta}</p>}
 
         {/*
-          케이스 이름·요약은 Notion 자유 문자열이다. `CloudHospital.Api` 처럼 공백 없는
+          케이스 이름·요약은 Notion 자유 문자열이다. `Company.Api` 처럼 공백 없는
           긴 토큰이 들어와 320px 에서 제목이 상자를 넘겼다(+1.5px). 상세 화면의 H1 은
           #182 가 이미 break-words 로 끊고 있는데 목록의 제목이 빠져 있었다.
         */}

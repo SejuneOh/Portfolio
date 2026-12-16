@@ -104,7 +104,7 @@ async function run() {
   {
     const { notionResume, resumeData } = loadFresh()
     silence()
-    const r = await notionResume.getResume()
+    const r = await notionResume.getResume(false, "private")
     unsilence()
     check("폴백으로 떨어진다", r.source.from === "fallback")
     check("이유에 env 이름이 있다", /NOTION_TOKEN|NOTION_RESUME_DB/.test(r.source.reason))
@@ -119,7 +119,7 @@ async function run() {
     const { notionResume, resumeData } = loadFresh()
     stubFetch({ dbStatus: 404 })
     silence()
-    const r = await notionResume.getResume()
+    const r = await notionResume.getResume(false, "private")
     unsilence()
     check("폴백으로 떨어진다", r.source.from === "fallback")
     check("이유에 상태 코드가 있다", r.source.reason.includes("404"), r.source.reason)
@@ -131,7 +131,7 @@ async function run() {
     const { notionResume } = loadFresh()
     stubFetch({ throwOn: "/databases/" })
     silence()
-    const r = await notionResume.getResume()
+    const r = await notionResume.getResume(false, "private")
     unsilence()
     check("던지지 않고 폴백으로 떨어진다", r.source.from === "fallback")
     check("이유가 조회 오류다", r.source.reason.includes("조회 중 오류"), r.source.reason)
@@ -142,7 +142,7 @@ async function run() {
     const { notionResume } = loadFresh()
     stubFetch({ rows: [] })
     silence()
-    const r = await notionResume.getResume()
+    const r = await notionResume.getResume(false, "private")
     unsilence()
     check("폴백으로 떨어진다", r.source.from === "fallback")
     check("이유가 '행이 없다'", r.source.reason.includes("행이 없다"), r.source.reason)
@@ -156,7 +156,7 @@ async function run() {
       blocks: [{ type: "paragraph", paragraph: { rich_text: [{ plain_text: "메모" }] } }],
     })
     silence()
-    const r = await notionResume.getResume()
+    const r = await notionResume.getResume(false, "private")
     unsilence()
     check("폴백으로 떨어진다", r.source.from === "fallback")
     check("문단은 무시한다", r.source.reason.includes("코드 블록이 없다"), r.source.reason)
@@ -170,7 +170,7 @@ async function run() {
       blocks: codeBlocks(JSON.stringify(resumeData).slice(0, 3000)),
     })
     silence()
-    const r = await notionResume.getResume()
+    const r = await notionResume.getResume(false, "private")
     unsilence()
     check("폴백으로 떨어진다", r.source.from === "fallback")
     check("이유가 파싱 실패", r.source.reason.includes("읽을 수 없다"), r.source.reason)
@@ -181,7 +181,7 @@ async function run() {
     const { notionResume } = loadFresh()
     stubFetch({ rows: [row("resume")], blocks: codeBlocks(JSON.stringify({ hello: "world" })) })
     silence()
-    const r = await notionResume.getResume()
+    const r = await notionResume.getResume(false, "private")
     unsilence()
     check("폴백으로 떨어진다", r.source.from === "fallback")
     check("이유가 모양 불일치", r.source.reason.includes("모양"), r.source.reason)
@@ -194,7 +194,7 @@ async function run() {
     const json = JSON.stringify(resumeData)
     const blocks = codeBlocks(json)
     stubFetch({ rows: [row("resume")], blocks })
-    const r = await notionResume.getResume()
+    const r = await notionResume.getResume(false, "private")
     check(`블록이 2개 이상으로 쪼개진다 (${blocks.length}개)`, blocks.length > 1)
     check("Notion 에서 읽었다", r.source.from === "notion", JSON.stringify(r.source))
     check("내용이 일치한다", JSON.stringify(r.data) === json)
@@ -216,7 +216,7 @@ async function run() {
         return { ok: true, status: 200, json: async () => ({ results: codeBlocks(json) }) }
       return { ok: true, status: 200, json: async () => ({ results: [] }) }
     }
-    const r = await notionResume.getResume()
+    const r = await notionResume.getResume(false, "private")
     check(
       "target 행을 읽는다",
       r.source.from === "notion" && r.source.pageId === "target",
@@ -429,7 +429,7 @@ async function run() {
 
     let threw = null
     try {
-      await notionResume.saveResume(broken)
+      await notionResume.saveResume(broken, "private")
     } catch (e) {
       threw = e
     }
@@ -469,7 +469,7 @@ async function run() {
       return { ok: true, status: 200, json: async () => ({}) }
     }
 
-    const res = await notionResume.saveResume(resumeData)
+    const res = await notionResume.saveResume(resumeData, "private")
     check("저장한 행 id 를 돌려준다", res.pageId === "row-1", JSON.stringify(res))
 
     const appendAt = calls.findIndex((c) => c.startsWith("PATCH /blocks/row-1/children"))
@@ -500,7 +500,7 @@ async function run() {
         return { ok: true, status: 200, json: async () => ({ id: "made" }) }
       return { ok: true, status: 200, json: async () => ({ results: [], has_more: false }) }
     }
-    const res = await notionResume.saveResume(resumeData)
+    const res = await notionResume.saveResume(resumeData, "private")
     check("행을 만든다", calls.some((c) => c === "POST /pages"), calls.join(" · "))
     check("만든 행에 쓴다", res.pageId === "made", JSON.stringify(res))
   }
@@ -562,7 +562,7 @@ async function run() {
         return { ok: true, status: 200, json: async () => ({ id: "made" }) }
       return { ok: true, status: 200, json: async () => ({ results: [], has_more: false }) }
     }
-    const res = await notionResume.saveResume(resumeData)
+    const res = await notionResume.saveResume(resumeData, "private")
     check("메모 행을 덮지 않고 새로 만든다", res.pageId === "made", calls.join(" · "))
   }
 
@@ -588,7 +588,7 @@ async function run() {
     }
     let threw = null
     try {
-      await notionResume.saveResume(resumeData)
+      await notionResume.saveResume(resumeData, "private")
     } catch (e) {
       threw = e
     }
@@ -744,7 +744,7 @@ async function run() {
     }
     let threw = null
     try {
-      await notionResume.saveResume(broken)
+      await notionResume.saveResume(broken, "private")
     } catch (e) {
       threw = e
     }
@@ -778,7 +778,7 @@ async function run() {
         return { ok: true, status: 200, json: async () => ({ results: [] }) }
       return { ok: true, status: 200, json: async () => ({}) }
     }
-    const res = await notionResume.saveResume(warny)
+    const res = await notionResume.saveResume(warny, "private")
     check("저장된다", res.pageId === "row-1")
     check("경고를 함께 돌려준다", (res.warnings || []).length > 0, JSON.stringify(res.warnings))
   }
@@ -821,7 +821,7 @@ async function run() {
         }
       return { ok: true, status: 200, json: async () => ({}) }
     }
-    const r = await notionResume.getResume()
+    const r = await notionResume.getResume(false, "private")
     check("Notion 에서 읽는다", r.source.from === "notion", JSON.stringify(r.source))
     // json 은 들여쓴 문자열이므로 압축본끼리 비교한다(처음에 이 둘을 그냥 비교해 실패했다).
     check(
@@ -859,7 +859,7 @@ async function run() {
       }
       return { ok: true, status: 200, json: async () => ({ results: [], has_more: false }) }
     }
-    const res = await notionResume.saveResume(resumeData)
+    const res = await notionResume.saveResume(resumeData, "private")
     check("행을 만든다", res.pageId === "made")
     check(
       "진짜 제목 속성 이름을 쓴다",
@@ -895,7 +895,7 @@ async function run() {
     }
     let threw = null
     try {
-      await notionResume.saveResume(resumeData)
+      await notionResume.saveResume(resumeData, "private")
     } catch (e) {
       threw = e
     }
@@ -916,7 +916,7 @@ async function run() {
       throw new Error("불렀으면 안 된다")
     }
     try {
-      await notionResume.saveResume(resumeData)
+      await notionResume.saveResume(resumeData, "private")
     } catch (e) {
       threw = e
     }
@@ -927,6 +927,89 @@ async function run() {
       threw ? String(threw.message) : ""
     )
     process.env.NOTION_RESUME_DB = "test-db"
+  }
+
+  /*
+    #284 — 이력서가 공개용(resume-public)과 상세용(resume) 두 벌이 됐다.
+    위 시나리오들은 상세용 행을 대상으로 하므로 "private" 를 명시한다.
+    아래는 공개 화면이 상세용으로 새지 않는지, 공개용 저장이 내부 정보를 막는지 본다.
+  */
+  console.log("\n31. 공개 화면은 resume-public 행만 읽는다")
+  {
+    const { notionResume, resumeData } = loadFresh()
+    const calls = []
+    globalThis.fetch = async (url, init) => {
+      const u = String(url)
+      calls.push(`${init?.method || "GET"} ${u.replace("https://api.notion.com/v1", "")}`)
+      if (isSchemaCall(u)) return schemaRes()
+      if (u.includes("/query"))
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ results: [row("resume", "priv"), row("resume-public", "pub")] }),
+        }
+      if (u.includes("/blocks/"))
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ results: codeBlocks(JSON.stringify(resumeData)), has_more: false }),
+        }
+      throw new Error(`예상 못한 URL: ${u}`)
+    }
+    const r = await notionResume.getResume(false, "public")
+    check("Notion 에서 읽는다", r.source.from === "notion", JSON.stringify(r.source))
+    check("공개용 행의 블록을 읽는다", calls.some((c) => c.includes("/blocks/pub/")), calls.join(" · "))
+    check("상세용 행은 건드리지 않는다", !calls.some((c) => c.includes("/blocks/priv/")), calls.join(" · "))
+  }
+
+  console.log("\n32. 공개용 행이 없으면 상세용이 아니라 코드 폴백을 그린다")
+  {
+    const { notionResume, resumeData } = loadFresh()
+    const calls = []
+    globalThis.fetch = async (url, init) => {
+      const u = String(url)
+      calls.push(`${init?.method || "GET"} ${u.replace("https://api.notion.com/v1", "")}`)
+      if (isSchemaCall(u)) return schemaRes()
+      if (u.includes("/query"))
+        return { ok: true, status: 200, json: async () => ({ results: [row("resume", "priv")] }) }
+      if (u.includes("/blocks/"))
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ results: codeBlocks(JSON.stringify(resumeData)), has_more: false }),
+        }
+      throw new Error(`예상 못한 URL: ${u}`)
+    }
+    silence()
+    const r = await notionResume.getResume(false, "public")
+    unsilence()
+    check("폴백으로 떨어진다", r.source.from === "fallback", JSON.stringify(r.source))
+    check("상세용 행을 읽지 않는다", !calls.some((c) => c.includes("/blocks/priv/")), calls.join(" · "))
+  }
+
+  console.log("\n33. 공개용 저장 — 내부 정보가 있으면 Notion 을 부르기 전에 막는다")
+  {
+    const { notionResume, resumeData } = loadFresh()
+    const leaky = structuredClone(resumeData)
+    const project = leaky.career.find((e) => e.kind !== "job")
+    project.bullets[0].text += " (사내 이슈 #11165)"
+    const calls = []
+    globalThis.fetch = async (url, init) => {
+      calls.push(`${init?.method || "GET"} ${String(url)}`)
+      return { ok: true, status: 200, json: async () => ({}) }
+    }
+    let threw = null
+    try {
+      await notionResume.saveResume(leaky, "public")
+    } catch (e) {
+      threw = e
+    }
+    check(
+      "던진다",
+      threw !== null && /공개 이력서에 넣을 수 없는 내용/.test(String(threw.message)),
+      threw ? String(threw.message).slice(0, 160) : ""
+    )
+    check("Notion 을 부르지 않는다", calls.length === 0, calls.join(" · "))
   }
 
   console.log(`\n통과 ${pass} · 실패 ${fail}`)

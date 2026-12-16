@@ -30,6 +30,7 @@
 */
 
 import { RESUME_DATABASE_ID, TOKEN } from "../config"
+import { findSensitive } from "./resumeSensitive"
 import { replaceChildren } from "./notionWrite"
 import { checkResumeRules } from "./resumeRules"
 import { resumeData, type ResumeData } from "./resumeData"
@@ -41,6 +42,16 @@ const REVALIDATE = 3600
 
 /** 이력서 행을 찾는 제목. DB 에 행이 여러 개면 이것을 먼저 찾고, 없으면 첫 행을 쓴다. */
 export const RESUME_ROW_TITLE = "resume"
+
+/*
+  이력서는 두 벌이다 (#284). 공개용은 /about 과 /about/resume 가 읽고 검색엔진에 색인된다.
+  상세용은 만료 링크로만 연다. 행 제목으로 구분하고, 기존 resume 행이 상세용이다.
+*/
+export type ResumeVariant = "public" | "private"
+export const RESUME_ROWS: Record<ResumeVariant, string> = {
+  private: RESUME_ROW_TITLE,
+  public: "resume-public",
+}
 
 /*
   제목 속성의 **이름은 고정하지 않는다.**
@@ -169,7 +180,10 @@ async function fetchChildren(pageId: string, fresh: boolean): Promise<NotionBloc
  * 이력서를 읽는다. **절대 던지지 않는다** — 어떤 실패든 코드 폴백으로 떨어진다.
  * `fresh` 는 관리 화면에서 저장 직후 읽을 때 쓴다(ISR 캐시를 건너뛴다).
  */
-export async function getResume(fresh = false): Promise<{
+export async function getResume(
+  fresh = false,
+  variant: ResumeVariant = "public"
+): Promise<{
   data: ResumeData
   source: ResumeSource
 }> {
@@ -198,9 +212,13 @@ export async function getResume(fresh = false): Promise<{
     const json = (await res.json()) as { results?: NotionPage[] }
     const rows = json.results || []
     if (rows.length === 0) return fallback("DB 에 행이 없다")
-    // 제목이 "resume" 인 행을 먼저 찾는다. 없으면 첫 행 — 행 이름을 바꿔도 동작하게.
-    page =
-      rows.find((r) => readTitle(r).trim().toLowerCase() === RESUME_ROW_TITLE) ?? rows[0]
+    /*
+      제목이 정확히 맞는 행만 읽는다. 전에는 없으면 첫 행을 읽었지만, 행이 공개용·상세용·링크
+      목록으로 늘어난 뒤로는 첫 행이 상세용일 수 있다. 공개 화면이 상세본을 그리면 안 된다 (#284).
+    */
+    const found = rows.find((r) => readTitle(r).trim().toLowerCase() === RESUME_ROWS[variant])
+    if (!found) return fallback(`\`${RESUME_ROWS[variant]}\` 행이 없다`)
+    page = found
   } catch (e) {
     return fallback("DB 조회 중 오류", [String(e)])
   }
@@ -312,7 +330,7 @@ export function resumeToBlocks(data: ResumeData): Record<string, unknown>[] {
   만들었다. 행이 둘이 되면 그다음부터 읽기가 어느 쪽을 볼지 순서에 달린다.
   그래서 필터는 `contains` 로 넓게 걸고, 정확한 판정은 읽기와 같은 규칙으로 한다.
 */
-async function findOrCreateRow(): Promise<string> {
+async function findOrCreateRow(title: string): Promise<string> {
   const titleProp = await titlePropertyName()
 
   const res = await fetch(`${NOTION_API}/databases/${RESUME_DATABASE_ID}/query`, {
@@ -327,7 +345,7 @@ async function findOrCreateRow(): Promise<string> {
   if (!res.ok) throw new Error(`DB 조회 실패 (${res.status})`)
   const json = (await res.json()) as { results?: NotionPage[] }
   const rows = json.results || []
-  const found = rows.find((r) => readTitle(r).trim().toLowerCase() === RESUME_ROW_TITLE)
+  const found = rows.find((r) => readTitle(r).trim().toLowerCase() === title)
   if (found) return found.id
 
   // 제목이 맞는 행이 없으면 **만든다.** 아무 행이나 덮어쓰지 않는다.
@@ -338,7 +356,7 @@ async function findOrCreateRow(): Promise<string> {
     body: JSON.stringify({
       parent: { database_id: RESUME_DATABASE_ID },
       properties: {
-        [titleProp]: { title: [{ text: { content: RESUME_ROW_TITLE } }] },
+        [titleProp]: { title: [{ text: { content: title } }] },
       },
     }),
   })
@@ -357,7 +375,8 @@ async function findOrCreateRow(): Promise<string> {
  * 실패하면 "저장했다"고 착각하게 된다.
  */
 export async function saveResume(
-  data: ResumeData
+  data: ResumeData,
+  variant: ResumeVariant
 ): Promise<{ pageId: string; warnings: string[] }> {
   if (!TOKEN || !RESUME_DATABASE_ID)
     throw new Error("NOTION_TOKEN 또는 NOTION_RESUME_DB 가 설정되지 않았습니다.")
@@ -376,7 +395,14 @@ export async function saveResume(
   if (rules.errors.length)
     throw new Error(`규칙을 지키지 않았습니다 — ${rules.errors.join(" / ")}`)
 
-  const pageId = await findOrCreateRow()
+  // 공개용은 색인된다. 내부 정보가 있으면 저장하지 않는다 (#284).
+  if (variant === "public") {
+    const leaks = findSensitive(checked.data)
+    if (leaks.length)
+      throw new Error(`공개 이력서에 넣을 수 없는 내용이 있습니다 — ${leaks.join(" / ")}`)
+  }
+
+  const pageId = await findOrCreateRow(RESUME_ROWS[variant])
   // 새 블록을 먼저 붙이고 성공한 뒤 옛 블록을 지운다(lib/notionWrite.ts 의 replaceChildren).
   await replaceChildren(pageId, resumeToBlocks(checked.data))
   return { pageId, warnings: rules.warnings }

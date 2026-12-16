@@ -3,9 +3,9 @@ import type { Experience } from "../components/projects/caseRow"
 // Notion 연동이 비어 있을 때 사용하는 큐레이션된 대체 경험 목록.
 // site/resume에 이미 존재하는 사실만 사용하고, 새로운 지표는 만들지 않는다.
 // group 으로 대분류(프로젝트) 묶음이 결정된다(라이브 Notion과 동일 구조).
-const CH_API = "CloudHospital.Api 백엔드"
-const OMNI = "Omni 메시징 백엔드"
-const EHRAPI = "EhrApi 이벤트 백엔드"
+const CH_API = "병원 SaaS 플랫폼 백엔드"
+const OMNI = "멀티채널 메시징 백엔드"
+const EHRAPI = "EHR 이벤트 백엔드"
 const CH_API_SUMMARY =
   "병원 SaaS 플랫폼의 .NET 백엔드 — API 성능, HTTP 복원력, passwordless 인증 전반에 걸친 기여."
 const OMNI_SUMMARY =
@@ -16,9 +16,9 @@ const EHRAPI_SUMMARY =
 export const fallbackExperiences: Experience[] = [
   {
     id: "omni-messaging-backend",
-    projectName: "멀티플랫폼 채팅/메시징 백엔드 (Omni)",
+    projectName: "멀티플랫폼 채팅/메시징 백엔드",
     description:
-      "SignalR 이벤트 엔진에서 시작해 WhatsApp·LINE·WeChat 통합을 거쳐 독립 플랫폼(Omni)으로 재구축한 백엔드 오너십.",
+      "SignalR 이벤트 엔진에서 시작해 WhatsApp·LINE·WeChat 통합을 거쳐 독립 플랫폼으로 재구축한 백엔드 오너십.",
     cover: "",
     tags: [
       { id: "dotnet", name: ".NET 10" },
@@ -102,7 +102,7 @@ export const fallbackExperiences: Experience[] = [
   },
   {
     id: "ehrapi-event-driven-backend",
-    projectName: "EhrApi 이벤트 기반 백엔드",
+    projectName: "EHR 이벤트 기반 백엔드",
     description:
       "MassTransit + RabbitMQ 기반 이벤트 아키텍처와 멀티테넌시 도메인 설계를 적용한 병원 도메인 백엔드.",
     cover: "",

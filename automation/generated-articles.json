@@ -76,6 +76,24 @@
       "generatedAt": "2026-12-15T08:05:00Z",
       "status": "needs-review",
       "selection": "fallback"
+    },
+    {
+      "sourcePath": "knowledge/dotnet-http-resilience-glossary.md",
+      "sourceHash": "5a29db776d9c",
+      "slug": "dotnet-httpclient-polly-retry-timeout",
+      "draftPath": "content/articles/dotnet-httpclient-polly-retry-timeout.md",
+      "generatedAt": "2026-12-16T04:20:00Z",
+      "status": "needs-review",
+      "selection": "fallback"
+    },
+    {
+      "sourcePath": "knowledge/nextjs-app-router-patterns.md",
+      "sourceHash": "ad5c2f7e7909",
+      "slug": "nextjs-server-action-useactionstate-form",
+      "draftPath": "content/articles/nextjs-server-action-useactionstate-form.md",
+      "generatedAt": "2026-12-16T04:20:00Z",
+      "status": "needs-review",
+      "selection": "fallback"
     }
   ]
 }

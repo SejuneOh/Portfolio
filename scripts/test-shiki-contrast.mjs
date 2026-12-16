@@ -15,7 +15,7 @@ import { readFileSync } from "node:fs"
 import theme from "shiki/themes/vitesse-dark.mjs"
 
 const SRC = "components/blog/codeBlock.tsx"
-const BG = [0x07, 0x0b, 0x0d] // --bg. codeBlock 이 테마 배경을 이 값으로 치환한다
+const BG = [0x16, 0x19, 0x1c] // --code-bg. codeBlock 이 테마 배경을 이 값으로 치환한다 (#286)
 const MIN = 4.5
 
 // ── 색 계산 ────────────────────────────────────────────────────────────
@@ -107,8 +107,8 @@ const SAMPLES = [
   ["diff", "--- a/x\n+++ b/x\n@@ -1 +1 @@\n-old\n+new\n"],
 ]
 
-// var(--bg) 는 브라우저가 푸는 값이라 여기서는 지면색 리터럴로 바꿔 잰다
-const renderRepl = { ...Object.fromEntries(repl), "#121212": "#070b0d" }
+// var(--code-bg) 는 브라우저가 푸는 값이라 여기서는 판 색 리터럴로 바꿔 잰다
+const renderRepl = { ...Object.fromEntries(repl), "#121212": "#16191c" }
 
 const rendered = new Map()
 for (const [lang, code] of SAMPLES) {

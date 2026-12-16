@@ -16,6 +16,8 @@ const nav = [...NAV, CONTACT]
 
   좌측의 GitHub·Location 은 사이드바를 없애면서 여기로 옮겨 온 정보다(데스크톱에서
   이 정보의 자리가 사라지므로). 이메일은 우측 블록에 있어 중복을 피해 뺐다.
+
+  실명은 쓰지 않는다(#286). GitHub 는 주소 대신 링크 글자로 둔다 — 주소에 실명이 들어 있다.
 */
 export default function Footer() {
   return (
@@ -23,7 +25,7 @@ export default function Footer() {
       <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
         <div className="min-w-0">
           {/* 상단 라벨 바와 같은 고정폭 표기로 맞춘다 — 크롬의 어법을 한 벌로 둔다 */}
-          <nav className="flex flex-wrap gap-x-5 gap-y-2 font-[family-name:var(--font-jbmono)] text-[12px] tracking-[0.08em] text-ink">
+          <nav className="flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-ink">
             {nav.map((n) => (
               <Link key={n.href} href={n.href} className="hover:text-muted">
                 {n.label}
@@ -31,7 +33,11 @@ export default function Footer() {
             ))}
           </nav>
           <div className="mt-3 space-y-1 text-[12.5px] leading-relaxed text-muted">
-            <p>GitHub. github.com/SejuneOh</p>
+            <p>
+              <a href="https://github.com/SejuneOh" target="_blank" rel="noopener noreferrer" className="hover:text-ink">
+                GitHub ↗
+              </a>
+            </p>
             <p>Location. Seoul, Korea</p>
           </div>
         </div>
@@ -58,7 +64,7 @@ export default function Footer() {
       </div>
 
       <p className="mt-8 text-xs text-muted">
-        © {new Date().getFullYear()} Sejune Oh · Backend / Fullstack
+        © {new Date().getFullYear()} June · Backend
       </p>
     </footer>
   )

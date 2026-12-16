@@ -4,33 +4,44 @@ import { renderInline } from "./blog/inlineMarkdown"
 
 /*
   본문 블록 렌더러 — 글 상세와 케이스 상세가 공유한다.
-  한쪽 톤을 바꾸면 다른 쪽 본문도 함께 바뀐다.
 
-  헤딩 id(h-{index})는 TOC 스크롤스파이 호환용이다. 요소는 h2 를 유지한다 —
-  페이지 H1 아래에서 h3 로 내리면 헤딩 순서가 끊긴다. 크기만 26px 로 맞춘다.
+  variant 로 두 결을 나눈다 (#286).
+    post  글 상세. 본문 18px(모바일 17px) · 행간 1.75 · 폭은 부르는 쪽이 680px 로 잡는다.
+          소제목은 Hahmlet 이고 앞에 옅은 `##` 를 단다 — 장 번호 숫자 대신 쓰는 표시다.
+          데스크톱에서는 `##` 를 본문 왼쪽 바깥에 걸어 제목 글자가 본문 첫 글자와 줄이 맞는다.
+          그 자리는 글 페이지가 왼쪽 여백(md:pl-16)으로 비워 둔다.
+    case  케이스 상세. 크기·행간을 예전대로 둔다(15.5px / 1.85) — 케이스 칼럼이 이 크기에 맞춰져 있다.
 
-  **모든 블록에 break-words 를 준다.** Notion 본문은 자유 문자열이라
-  `컨텍스트(Chat/WhatsApp/WeChat/LINE/Internal/…)` 처럼 공백 없는 긴 토큰이 들어온다.
-  CSS 기본값(overflow-wrap: normal)은 공백에서만 줄을 바꾸므로 상자를 넘겨서라도 한 줄로
-  그리고, 그 결과 문서가 가로로 넘친다(320px 에서 +75px 확인, #214).
+  헤딩 id(h-{index})는 글 페이지의 장 진행 막대가 쓴다. 요소는 h2 를 유지한다 —
+  페이지 H1 아래에서 h3 로 내리면 헤딩 순서가 끊긴다.
 
-  word-break: break-all 은 쓰지 않는다 — 한글 문단을 아무 곳이나 끊어 가독성이 떨어진다.
-  break-words(overflow-wrap: break-word)는 한 줄에 들어가지 않는 토큰만 끊는다.
-
-  서체를 두 갈래로 나눈다 — **읽는 자리는 세리프(Gowun Batang), 구조는 고딕(Plex Sans KR).**
-  app/layout.tsx 가 선언한 사이트 규칙이고, #176 이 --font-serif 를 받아 두었으나
-  이 커밋 전까지 저장소 전체에서 참조가 0건이었다. 서체를 내려받고 쓰지 않고 있었다.
-
-  문단·목록이 세리프고 헤딩은 고딕이다. 케이스 상세 본문도 같이 바뀐다 —
-  위 주석대로 의도된 결합이며, 문제·접근·결과 문단도 읽는 자리이므로 규칙이 같다.
-
-  크기와 행간은 그대로 둔다(15.5px / 1.85). 두 서체의 한글 줄 폭을 재보니
-  15.5px 에서 비율이 1.017 이고 「한」 글리프 폭이 14px 로 같아서, 서체만 바꿔도
-  줄당 글자 수가 유지된다 — 케이스 상세가 리플로우되지 않는다.
+  **모든 블록에 break-words 를 준다.** Notion 본문은 자유 문자열이라 공백 없는 긴 토큰이 들어온다.
+  CSS 기본값(overflow-wrap: normal)이면 상자를 넘겨서라도 한 줄로 그려 문서가 가로로 넘친다
+  (320px 에서 +75px 확인, #214). word-break: break-all 은 한글을 아무 곳이나 끊어 쓰지 않는다.
 */
-function BlockView({ block, index }: { block: Block; index: number }) {
+type Variant = "post" | "case"
+
+const TEXT: Record<Variant, string> = {
+  post: "text-[17px] leading-[1.75] md:text-[18px]",
+  case: "text-[15.5px] leading-[1.85]",
+}
+
+function BlockView({ block, index, variant }: { block: Block; index: number; variant: Variant }) {
   if (block.h)
-    return (
+    return variant === "post" ? (
+      <h2
+        id={`h-${index}`}
+        className="relative mt-12 mb-4 scroll-mt-28 break-words font-title text-[22px] font-semibold leading-[1.35] tracking-[-0.02em] text-ink md:text-[27px]"
+      >
+        <span
+          aria-hidden
+          className="mr-2 font-[family-name:var(--font-jbmono)] font-semibold text-[color:var(--hash)] md:absolute md:-left-12 md:mr-0"
+        >
+          ##
+        </span>
+        {renderInline(block.h)}
+      </h2>
+    ) : (
       <h2
         id={`h-${index}`}
         className="mt-10 mb-3 scroll-mt-24 break-words text-[26px] font-bold leading-[1.3] tracking-[-0.02em] text-ink"
@@ -40,19 +51,19 @@ function BlockView({ block, index }: { block: Block; index: number }) {
     )
   if (block.p)
     return (
-      <p className="mt-4 break-words font-[family-name:var(--font-serif)] text-[15.5px] leading-[1.85] text-[color:var(--text-body)]">
+      <p className={`mt-5 break-words text-[color:var(--text-body)] ${TEXT[variant]}`}>
         {renderInline(block.p)}
       </p>
     )
   if (block.code) return <CodeBlock code={block.code} lang={block.lang} />
   if (block.ul)
     return (
-      <ul className="mt-4 space-y-2">
+      <ul className="mt-5 space-y-2">
         {block.ul.map((li, i) => (
-          // 불릿은 라임 7px 사각형. 라임을 쓰는 세 자리 중 하나다.
+          // 불릿은 강조색 7px 사각형
           <li
             key={i}
-            className="relative break-words pl-5 font-[family-name:var(--font-serif)] text-[15.5px] leading-[1.85] text-[color:var(--text-body)] before:absolute before:left-0 before:top-[0.72em] before:h-[7px] before:w-[7px] before:rounded-[2px] before:bg-lime"
+            className={`relative break-words pl-5 text-[color:var(--text-body)] before:absolute before:left-0 before:top-[0.72em] before:h-[7px] before:w-[7px] before:rounded-[2px] before:bg-lime ${TEXT[variant]}`}
           >
             {renderInline(li)}
           </li>
@@ -62,11 +73,11 @@ function BlockView({ block, index }: { block: Block; index: number }) {
   return null
 }
 
-export default function PostBody({ blocks }: { blocks: Block[] }) {
+export default function PostBody({ blocks, variant = "case" }: { blocks: Block[]; variant?: Variant }) {
   return (
     <>
       {blocks.map((b, i) => (
-        <BlockView key={i} block={b} index={i} />
+        <BlockView key={i} block={b} index={i} variant={variant} />
       ))}
     </>
   )

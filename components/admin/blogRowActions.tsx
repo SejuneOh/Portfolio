@@ -51,7 +51,7 @@ export default function BlogRowActions({
           type="button"
           disabled={busy}
           onClick={() => run(() => togglePublish(id, true), "발행했습니다.")}
-          className={`${base} bg-lime text-[color:var(--lime-ink)] hover:bg-[#CDEA55]`}
+          className={`${base} bg-lime text-[color:var(--lime-ink)] hover:bg-accent-hover`}
         >
           발행하기
         </button>

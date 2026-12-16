@@ -33,7 +33,7 @@ export default async function AdminBlog() {
         </div>
         <Link
           href="/admin/blog/new"
-          className="inline-flex h-10 items-center rounded-md bg-lime px-4 text-sm font-medium text-[color:var(--lime-ink)] transition-colors hover:bg-[#CDEA55]"
+          className="inline-flex h-10 items-center rounded-md bg-lime px-4 text-sm font-medium text-[color:var(--lime-ink)] transition-colors hover:bg-accent-hover"
         >
           + 새 글
         </Link>

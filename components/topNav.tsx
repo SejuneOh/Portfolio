@@ -3,6 +3,8 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { NAV, CONTACT, isNavActive } from "../lib/nav"
+import Logo from "./site/logo"
+import ThemeToggle from "./site/themeToggle"
 
 // 사이드바에서 옮겨 온 아이콘. 사이드바 삭제와 함께 잃지 않도록 여기서 계속 쓴다.
 function GitHubIcon() {
@@ -14,80 +16,52 @@ function GitHubIcon() {
 }
 
 /*
-  데스크톱(md+) 상단 내비. 모바일은 MobileHeader 가 담당한다.
+  데스크톱(md+) 머리말 (#286). 모바일은 MobileHeader 가 담당한다.
 
-  3슬롯 그리드(1fr auto 1fr)를 쓴다. flex + space-between 을 쓰면 우측 Contact 버튼이
-  없는 Contact 페이지에서 내비가 오른쪽으로 밀린다. 양쪽 1fr 이 같은 폭을 차지하므로
-  가운데 슬롯은 슬롯 내용과 무관하게 항상 화면 중앙에 놓인다.
+  왼쪽 로고(june/notes), 오른쪽 메뉴 · 문의 · GitHub · 라이트/다크 전환.
+  현재 페이지는 색 대신 강조색 밑줄로 알린다 — 색만으로 구분하지 않는다.
+  예전 계측 라벨 바(테두리 판 + 라임 칩)는 걷어냈다. 종이 지면에서는 판이 없어도 구분선 하나로 충분하다.
 */
 export default function TopNav() {
   const pathname = usePathname()
-
-  // Contact 페이지에서는 우측 버튼을 없애고 라벨 바의 다섯 번째 항목으로 옮긴다.
-  const onContact = isNavActive(pathname, CONTACT.href)
-  const items = onContact ? [...NAV, CONTACT] : NAV
+  const items = [...NAV, CONTACT]
 
   return (
-    /*
-      계측기 라벨 바. 이전에는 지면 위에 필 내비만 떠 있었는데, 계측 콘솔에서는
-      크롬이 계기판 상단 라벨 스트립처럼 테두리 안에 담긴다.
+    <nav aria-label="주 메뉴" className="hidden md:block print:hidden">
+      <div className="flex items-center justify-between gap-6 border-b border-line py-2.5">
+        <Logo />
 
-      3슬롯 그리드는 유지한다 — 아래 주석의 이유가 그대로 유효하다.
-    */
-    <nav className="hidden md:block print:hidden">
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4 rounded-[3px] border border-line bg-surface px-4 py-[9px]">
-        {/* 좌 — 로고 */}
-        <Link href="/" aria-label="home" className="w-fit">
-          <span className="font-logo text-[19px] font-bold leading-none tracking-tight text-ink">
-            SEJUNE<span className="text-lime">.</span>DEV
-          </span>
-        </Link>
-
-        {/* 중앙 — 라벨. 고정폭 + 넓은 자간으로 계기판 표기처럼 읽힌다 */}
-        <ul className="flex list-none items-center gap-1 justify-self-center">
-          {items.map((n) => {
-            const active = isNavActive(pathname, n.href)
-            return (
-              <li key={n.href}>
-                <Link
-                  href={n.href}
-                  aria-current={active ? "page" : undefined}
-                  className={
-                    active
-                      ? "pill-nav-item bg-lime font-[family-name:var(--font-jbmono)] text-[12px] tracking-[0.08em] text-[color:var(--lime-ink)] hover:bg-[#CDEA55]"
-                      : "pill-nav-item font-[family-name:var(--font-jbmono)] text-[12px] tracking-[0.08em] text-muted hover:bg-surface-hover hover:text-ink"
-                  }
-                >
-                  {n.label}
-                </Link>
-              </li>
-            )
-          })}
-        </ul>
-
-        {/*
-          우 — GitHub + Contact 버튼.
-          Contact 페이지에서는 버튼을 렌더하지 않는다. 슬롯 자체는 남으므로
-          가운데 내비 위치는 모든 페이지에서 같다.
-        */}
-        <div className="flex items-center gap-3 justify-self-end">
+        <div className="flex items-center gap-6">
+          <ul className="flex list-none items-center gap-6">
+            {items.map((n) => {
+              const active = isNavActive(pathname, n.href)
+              return (
+                <li key={n.href}>
+                  <Link
+                    href={n.href}
+                    aria-current={active ? "page" : undefined}
+                    className={
+                      active
+                        ? "py-1.5 text-[15px] font-semibold text-ink shadow-[inset_0_-2px_0_var(--accent)]"
+                        : "py-1.5 text-[15px] text-muted transition-colors hover:text-ink"
+                    }
+                  >
+                    {n.label}
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
           <a
             href="https://github.com/SejuneOh"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="GitHub"
-            className="text-muted transition-colors hover:text-fg"
+            className="inline-flex h-11 w-11 items-center justify-center text-muted transition-colors hover:text-ink"
           >
             <GitHubIcon />
           </a>
-          {!onContact && (
-            <Link
-              href={CONTACT.href}
-              className="pill-nav-item bg-lime font-[family-name:var(--font-jbmono)] text-[12px] tracking-[0.08em] text-[color:var(--lime-ink)] hover:bg-[#CDEA55]"
-            >
-              {CONTACT.label}
-            </Link>
-          )}
+          <ThemeToggle />
         </div>
       </div>
     </nav>

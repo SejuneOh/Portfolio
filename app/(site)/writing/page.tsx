@@ -2,7 +2,7 @@ import BlogIndex from "../../../components/blogIndex"
 import { getPosts } from "../../../lib/postsData"
 import { deriveCategories } from "../../../lib/posts"
 
-export const metadata = { title: "Writing" }
+export const metadata = { title: "글" }
 export const revalidate = 3600
 
 export default async function Writing() {

@@ -292,7 +292,7 @@ export default function ResumeForm({
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex h-10 items-center rounded-md bg-lime px-5 text-sm font-medium text-[color:var(--lime-ink)] transition-colors hover:bg-[#CDEA55] disabled:opacity-50"
+                className="inline-flex h-10 items-center rounded-md bg-lime px-5 text-sm font-medium text-[color:var(--lime-ink)] transition-colors hover:bg-accent-hover disabled:opacity-50"
               >
                 {saving ? "저장 중…" : variant === "public" ? "공개용 저장" : "상세용 저장"}
               </button>

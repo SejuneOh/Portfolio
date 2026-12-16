@@ -21,6 +21,6 @@
 
     apple-icon.tsx 에는 반경이 없다. iOS 가 자체 마스크를 씌우므로 그쪽이 맞다.
   -->
-  <rect width="32" height="32" rx="3" fill="#070b0d"/>
-  <text x="16" y="16" fill="#d8f26a" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" font-weight="800" letter-spacing="-1" text-anchor="middle" dominant-baseline="central">SO</text>
+  <rect width="32" height="32" rx="3" fill="#15171a"/>
+  <text x="16" y="16" fill="#faf9f6" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="17" font-weight="700" letter-spacing="-1" text-anchor="middle" dominant-baseline="central">j<tspan fill="#5ec4b6">/</tspan></text>
 </svg>

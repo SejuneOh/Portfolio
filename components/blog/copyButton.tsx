@@ -24,11 +24,11 @@ export default function CopyButton({ code }: { code: string }) {
       onClick={copy}
       aria-label="코드 복사"
       /*
-        머리 바(--surface-hover) 위에 --surface 배경이라 배경만으로는 1.07:1 밖에 구분되지
-        않는다. 테두리가 유일한 단서인데 border-line 은 1.23:1 로 WCAG 1.4.11(3:1)에
-        못 미친다 — border-control 을 쓴다 (#229).
+        코드 판은 라이트·다크 모두 어두운 색이라(#286) 판 위 색을 직접 쓴다.
+        테두리 #4a5158 은 판(#16191c) 대비 3.0:1 로 WCAG 1.4.11(3:1)을 채운다 — 배경이 없어
+        테두리가 '누를 수 있다'의 유일한 단서다 (#229).
       */
-      className="shrink-0 rounded-[3px] border border-control bg-surface px-3 py-1 font-[family-name:var(--font-jbmono)] text-[11px] text-ink transition-colors hover:bg-page"
+      className="min-h-9 shrink-0 rounded-[6px] border border-[#4a5158] px-3 font-[family-name:var(--font-jbmono)] text-[12px] text-[#d5dadf] transition-colors hover:bg-[#22262a]"
     >
       {copied ? "복사됨 ✓" : "복사"}
     </button>

@@ -4,15 +4,18 @@ export const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://portfolio-iota-eight-99.vercel.app"
 ).replace(/\/$/, "")
 
-export const SITE_NAME = "Sejune Oh"
-export const SITE_TITLE = "Sejune Oh — 백엔드 개발자"
+/*
+  블로그·공통 영역은 실명 대신 "June" 으로 표기한다 (#286). 이력서(/about/resume)와
+  소개(/about)는 지원용이라 실명을 그대로 쓰며, 그쪽은 lib/resumeData.ts 가 출처다.
+*/
+export const SITE_NAME = "june/notes"
+export const SITE_TITLE = "june/notes — 백엔드 개발 노트"
 export const SITE_DESCRIPTION =
-  "헬스케어 SaaS의 채팅/메시징 백엔드를 설계·운영하는 C#/.NET 백엔드 개발자 오세준의 포트폴리오"
+  "실무에서 부딪힌 문제를 수치와 코드로 기록하는 C#/.NET 백엔드 개발자 June 의 노트"
 
 // schema.org Person / 소셜 링크
 export const AUTHOR = {
-  name: "Sejune Oh",
-  alternateName: "오세준",
+  name: "June",
   jobTitle: "Backend Engineer",
   sameAs: ["https://github.com/SejuneOh"],
 }

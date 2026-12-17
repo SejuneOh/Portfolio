@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { chapterFill } from "./chapterFill"
 
 interface Chapter {
   id: string
@@ -15,8 +16,10 @@ interface Chapter {
   숫자는 쓰지 않는다 — 장 번호를 숫자로 다는 표현은 시안 단계에서 세 번 기각됐다.
 
   장 하나의 범위: 그 소제목 위치부터 다음 소제목(마지막 장은 endId 요소) 위치까지.
-  채움 = (스크롤 위치 − 장 시작) / 장 길이. 스크롤 위치는 화면 위에서 OFFSET 만큼 내려온 선으로 본다 —
+  채움 = (읽는 선 − 장 시작) / 장 길이. 읽는 선은 화면 위에서 OFFSET 만큼 내려온 위치다 —
   막대 자신이 위를 가리므로 화면 맨 위로 재면 제목이 막대 뒤에 숨은 뒤에야 다음 장으로 넘어간다.
+  글이 짧거나 마지막 장이 짧아 그 선이 글 끝에 닿지 못하면, 마지막 한 화면 구간에서 선을 글 끝까지
+  당겨 맨 아래에서는 모든 칸이 다 찬다. 스크롤할 거리가 없으면 처음부터 다 찬다. 계산은 chapterFill.ts.
 
   계산은 스크롤·리사이즈 때 requestAnimationFrame 으로 한 번만 돈다. 상태는 칸별 채움 배열 하나다.
 */
@@ -29,18 +32,21 @@ export default function ChapterBar({ chapters, endId }: { chapters: Chapter[]; e
     let frame = 0
     const measure = () => {
       frame = 0
-      const y = window.scrollY + OFFSET
       const tops = chapters.map((c) => {
         const el = document.getElementById(c.id)
         return el ? el.getBoundingClientRect().top + window.scrollY : Infinity
       })
       const end = document.getElementById(endId)
-      const endTop = end ? end.getBoundingClientRect().top + window.scrollY : document.body.scrollHeight
+      const scrollHeight = document.documentElement.scrollHeight
+      const endTop = end ? end.getBoundingClientRect().top + window.scrollY : scrollHeight
       setFill(
-        tops.map((top, i) => {
-          const next = i + 1 < tops.length ? tops[i + 1] : endTop
-          const len = Math.max(1, next - top)
-          return Math.min(1, Math.max(0, (y - top) / len))
+        chapterFill({
+          scrollY: window.scrollY,
+          viewport: window.innerHeight,
+          scrollHeight,
+          offset: OFFSET,
+          tops,
+          endTop,
         }),
       )
     }
@@ -50,7 +56,11 @@ export default function ChapterBar({ chapters, endId }: { chapters: Chapter[]; e
     measure()
     window.addEventListener("scroll", onScroll, { passive: true })
     window.addEventListener("resize", onScroll)
+    // 이미지가 늦게 불러와져 글 높이가 바뀌면 스크롤 없이도 다시 잰다
+    const ro = new ResizeObserver(onScroll)
+    ro.observe(document.body)
     return () => {
+      ro.disconnect()
       window.removeEventListener("scroll", onScroll)
       window.removeEventListener("resize", onScroll)
       if (frame) cancelAnimationFrame(frame)

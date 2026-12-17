@@ -90,6 +90,22 @@
       "notionPageId": "4382a99d-a03d-810d-9585-e054fb049cd2",
       "publishedAt": "2026-12-16T04:12:50.382Z",
       "uploadedAs": "draft"
+    },
+    {
+      "slug": "neovim-011-vim-lsp-config-migration",
+      "source": "content/articles/neovim-011-vim-lsp-config-migration.md",
+      "title": "Neovim 0.11 vim.lsp.config 이관",
+      "notionPageId": "4392a99d-a03d-81b6-ba25-ce20db04db60",
+      "publishedAt": "2026-12-17T04:13:14.299Z",
+      "uploadedAs": "draft"
+    },
+    {
+      "slug": "nestjs-jwt-token-version-role-level-guard",
+      "source": "content/articles/nestjs-jwt-token-version-role-level-guard.md",
+      "title": "NestJS JWT 토큰 버전과 역할 레벨 가드",
+      "notionPageId": "4392a99d-a03d-812c-868c-e827970e3926",
+      "publishedAt": "2026-12-17T04:13:15.314Z",
+      "uploadedAs": "draft"
     }
   ]
 }

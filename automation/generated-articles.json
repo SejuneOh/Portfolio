@@ -112,6 +112,14 @@
       "generatedAt": "2026-12-17T04:11:37Z",
       "status": "needs-review",
       "selection": "fallback"
+    },
+    {
+      "sourcePath": "knowledge/dev-workspace-multi-project-llm-sessions.md",
+      "sourceHash": "8cc5e8be6a6b",
+      "slug": "agents-md-handoff-multi-llm-sessions",
+      "draftPath": "content/articles/agents-md-handoff-multi-llm-sessions.md",
+      "generatedAt": "2026-12-17T10:25:00Z",
+      "status": "needs-review"
     }
   ]
 }

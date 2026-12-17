@@ -94,6 +94,24 @@
       "generatedAt": "2026-12-16T04:20:00Z",
       "status": "needs-review",
       "selection": "fallback"
+    },
+    {
+      "sourcePath": "knowledge/nvim-update-and-lua-key-mapping.md",
+      "sourceHash": "510fb8ffab56",
+      "slug": "neovim-011-vim-lsp-config-migration",
+      "draftPath": "content/articles/neovim-011-vim-lsp-config-migration.md",
+      "generatedAt": "2026-12-17T04:11:37Z",
+      "status": "needs-review",
+      "selection": "fallback"
+    },
+    {
+      "sourcePath": "knowledge/nestjs-api-patterns.md",
+      "sourceHash": "d8f506cb3279",
+      "slug": "nestjs-jwt-token-version-role-level-guard",
+      "draftPath": "content/articles/nestjs-jwt-token-version-role-level-guard.md",
+      "generatedAt": "2026-12-17T04:11:37Z",
+      "status": "needs-review",
+      "selection": "fallback"
     }
   ]
 }

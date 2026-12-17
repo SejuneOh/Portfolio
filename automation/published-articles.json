@@ -106,6 +106,14 @@
       "notionPageId": "4392a99d-a03d-812c-868c-e827970e3926",
       "publishedAt": "2026-12-17T04:13:15.314Z",
       "uploadedAs": "draft"
+    },
+    {
+      "slug": "agents-md-handoff-multi-llm-sessions",
+      "source": "content/articles/agents-md-handoff-multi-llm-sessions.md",
+      "title": "AGENTS.md와 handoff 파일로 여러 LLM 세션 운영",
+      "notionPageId": "4392a99d-a03d-81f6-9958-e75797cda50b",
+      "publishedAt": "2026-12-17T10:11:44.793Z",
+      "uploadedAs": "draft"
     }
   ]
 }

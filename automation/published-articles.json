@@ -114,6 +114,22 @@
       "notionPageId": "4392a99d-a03d-81f6-9958-e75797cda50b",
       "publishedAt": "2026-12-17T10:11:44.793Z",
       "uploadedAs": "draft"
+    },
+    {
+      "slug": "docker-sql-server-bacpac-migration-test",
+      "source": "content/articles/docker-sql-server-bacpac-migration-test.md",
+      "title": "Docker SQL Server와 bacpac으로 EF Core 마이그레이션 검증",
+      "notionPageId": "43a2a99d-a03d-81f4-b775-db242dc3902c",
+      "publishedAt": "2026-12-18T04:12:15.976Z",
+      "uploadedAs": "draft"
+    },
+    {
+      "slug": "ef-core-rename-column-migration",
+      "source": "content/articles/ef-core-rename-column-migration.md",
+      "title": "EF Core 컬럼 이름 변경과 RenameColumn",
+      "notionPageId": "43a2a99d-a03d-813c-8732-e1691a7e0dfa",
+      "publishedAt": "2026-12-18T04:12:17.066Z",
+      "uploadedAs": "draft"
     }
   ]
 }

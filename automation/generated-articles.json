@@ -120,6 +120,24 @@
       "draftPath": "content/articles/agents-md-handoff-multi-llm-sessions.md",
       "generatedAt": "2026-12-17T10:25:00Z",
       "status": "needs-review"
+    },
+    {
+      "sourcePath": "knowledge/ef-core-rename-column-migration.md",
+      "sourceHash": "977560991a9d",
+      "slug": "ef-core-rename-column-migration",
+      "draftPath": "content/articles/ef-core-rename-column-migration.md",
+      "generatedAt": "2026-12-18T04:11:06Z",
+      "status": "needs-review",
+      "selection": "fallback"
+    },
+    {
+      "sourcePath": "knowledge/docker-mssql-migration-test-workflow.md",
+      "sourceHash": "12219178124c",
+      "slug": "docker-sql-server-bacpac-migration-test",
+      "draftPath": "content/articles/docker-sql-server-bacpac-migration-test.md",
+      "generatedAt": "2026-12-18T04:11:06Z",
+      "status": "needs-review",
+      "selection": "fallback"
     }
   ]
 }

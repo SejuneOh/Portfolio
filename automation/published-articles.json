@@ -130,6 +130,22 @@
       "notionPageId": "43a2a99d-a03d-813c-8732-e1691a7e0dfa",
       "publishedAt": "2026-12-18T04:12:17.066Z",
       "uploadedAs": "draft"
+    },
+    {
+      "slug": "ef-core-data-migration-mirrored-poco",
+      "source": "content/articles/ef-core-data-migration-mirrored-poco.md",
+      "title": "EF Core 데이터 이관용 미러링 POCO",
+      "notionPageId": "43d2a99d-a03d-8158-ad2c-efdcc0e2b5ec",
+      "publishedAt": "2026-12-21T04:12:38.232Z",
+      "uploadedAs": "draft"
+    },
+    {
+      "slug": "playwright-print-pdf-page-count-screenshot",
+      "source": "content/articles/playwright-print-pdf-page-count-screenshot.md",
+      "title": "Playwright로 인쇄 쪽수와 화면 렌더 검증",
+      "notionPageId": "43d2a99d-a03d-8147-a229-ec19b55ee21c",
+      "publishedAt": "2026-12-21T04:12:39.579Z",
+      "uploadedAs": "draft"
     }
   ]
 }

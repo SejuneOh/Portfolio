@@ -138,6 +138,24 @@
       "generatedAt": "2026-12-18T04:11:06Z",
       "status": "needs-review",
       "selection": "fallback"
+    },
+    {
+      "sourcePath": "knowledge/migrator-self-defined-poco-pattern.md",
+      "sourceHash": "d3d9e3439204",
+      "slug": "ef-core-data-migration-mirrored-poco",
+      "draftPath": "content/articles/ef-core-data-migration-mirrored-poco.md",
+      "generatedAt": "2026-12-21T04:30:00Z",
+      "status": "needs-review",
+      "selection": "fallback"
+    },
+    {
+      "sourcePath": "knowledge/portfolio-resume-print-verify.md",
+      "sourceHash": "8cf87b49e8ea",
+      "slug": "playwright-print-pdf-page-count-screenshot",
+      "draftPath": "content/articles/playwright-print-pdf-page-count-screenshot.md",
+      "generatedAt": "2026-12-21T04:30:00Z",
+      "status": "needs-review",
+      "selection": "fallback"
     }
   ]
 }

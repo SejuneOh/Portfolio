@@ -156,6 +156,24 @@
       "generatedAt": "2026-12-21T04:30:00Z",
       "status": "needs-review",
       "selection": "fallback"
+    },
+    {
+      "sourcePath": "knowledge/ef-core-migration-auto-detected-changes.md",
+      "sourceHash": "2db3cf73395e",
+      "slug": "ef-core-migration-unintended-index-drop",
+      "draftPath": "content/articles/ef-core-migration-unintended-index-drop.md",
+      "generatedAt": "2026-12-22T04:12:12Z",
+      "status": "needs-review",
+      "selection": "fallback"
+    },
+    {
+      "sourcePath": "knowledge/nvim-plugin.md",
+      "sourceHash": "4f42ac4fc9ed",
+      "slug": "neovim-csharp-roslyn-nvim-setup",
+      "draftPath": "content/articles/neovim-csharp-roslyn-nvim-setup.md",
+      "generatedAt": "2026-12-22T04:12:12Z",
+      "status": "needs-review",
+      "selection": "fallback"
     }
   ]
 }

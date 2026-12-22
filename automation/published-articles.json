@@ -146,6 +146,22 @@
       "notionPageId": "43d2a99d-a03d-8147-a229-ec19b55ee21c",
       "publishedAt": "2026-12-21T04:12:39.579Z",
       "uploadedAs": "draft"
+    },
+    {
+      "slug": "ef-core-migration-unintended-index-drop",
+      "source": "content/articles/ef-core-migration-unintended-index-drop.md",
+      "title": "EF Core 마이그레이션에 섞인 DropIndex",
+      "notionPageId": "43e2a99d-a03d-81ef-af73-e8ebabb0858f",
+      "publishedAt": "2026-12-22T04:12:13.900Z",
+      "uploadedAs": "draft"
+    },
+    {
+      "slug": "neovim-csharp-roslyn-nvim-setup",
+      "source": "content/articles/neovim-csharp-roslyn-nvim-setup.md",
+      "title": "Neovim C# LSP를 roslyn.nvim으로 교체",
+      "notionPageId": "43e2a99d-a03d-8174-a245-c45127145d26",
+      "publishedAt": "2026-12-22T04:12:14.978Z",
+      "uploadedAs": "draft"
     }
   ]
 }

@@ -174,6 +174,24 @@
       "generatedAt": "2026-12-22T04:12:12Z",
       "status": "needs-review",
       "selection": "fallback"
+    },
+    {
+      "sourcePath": "knowledge/claude-statusline.md",
+      "sourceHash": "e82820964113",
+      "slug": "claude-code-statusline-git-status",
+      "draftPath": "content/articles/claude-code-statusline-git-status.md",
+      "generatedAt": "2026-12-23T04:12:14Z",
+      "status": "needs-review",
+      "selection": "fallback"
+    },
+    {
+      "sourcePath": "knowledge/linux-cli-guide.md",
+      "sourceHash": "0d732bfa8ef7",
+      "slug": "linux-ss-find-process-by-port",
+      "draftPath": "content/articles/linux-ss-find-process-by-port.md",
+      "generatedAt": "2026-12-23T04:12:14Z",
+      "status": "needs-review",
+      "selection": "fallback"
     }
   ]
 }

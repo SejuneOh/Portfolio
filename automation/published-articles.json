@@ -162,6 +162,22 @@
       "notionPageId": "43e2a99d-a03d-8174-a245-c45127145d26",
       "publishedAt": "2026-12-22T04:12:14.978Z",
       "uploadedAs": "draft"
+    },
+    {
+      "slug": "claude-code-statusline-git-status",
+      "source": "content/articles/claude-code-statusline-git-status.md",
+      "title": "Claude Code statusline에 git 상태 표시",
+      "notionPageId": "43f2a99d-a03d-81f7-99c1-dfd65eebc5e2",
+      "publishedAt": "2026-12-23T04:12:30.112Z",
+      "uploadedAs": "draft"
+    },
+    {
+      "slug": "linux-ss-find-process-by-port",
+      "source": "content/articles/linux-ss-find-process-by-port.md",
+      "title": "ss로 포트를 쓰는 프로세스 찾기",
+      "notionPageId": "43f2a99d-a03d-8124-888d-f0c0a4744af5",
+      "publishedAt": "2026-12-23T04:12:31.511Z",
+      "uploadedAs": "draft"
     }
   ]
 }

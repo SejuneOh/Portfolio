@@ -192,6 +192,24 @@
       "generatedAt": "2026-12-23T04:12:14Z",
       "status": "needs-review",
       "selection": "fallback"
+    },
+    {
+      "sourcePath": "knowledge/claude-added-working-space.md",
+      "sourceHash": "84a4193000e9",
+      "slug": "claude-code-add-dir-multiple-projects",
+      "draftPath": "content/articles/claude-code-add-dir-multiple-projects.md",
+      "generatedAt": "2026-12-24T04:12:22Z",
+      "status": "needs-review",
+      "selection": "fallback"
+    },
+    {
+      "sourcePath": "knowledge/nvim-short-cut.md",
+      "sourceHash": "98a9b8f6d701",
+      "slug": "neovim-buffer-vs-window-close-commands",
+      "draftPath": "content/articles/neovim-buffer-vs-window-close-commands.md",
+      "generatedAt": "2026-12-24T04:12:22Z",
+      "status": "needs-review",
+      "selection": "fallback"
     }
   ]
 }

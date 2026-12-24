@@ -178,6 +178,22 @@
       "notionPageId": "43f2a99d-a03d-8124-888d-f0c0a4744af5",
       "publishedAt": "2026-12-23T04:12:31.511Z",
       "uploadedAs": "draft"
+    },
+    {
+      "slug": "claude-code-add-dir-multiple-projects",
+      "source": "content/articles/claude-code-add-dir-multiple-projects.md",
+      "title": "Claude Code /add-dir로 여러 프로젝트 함께 열기",
+      "notionPageId": "4402a99d-a03d-8117-b173-e23ecafa88e2",
+      "publishedAt": "2026-12-24T04:12:37.368Z",
+      "uploadedAs": "draft"
+    },
+    {
+      "slug": "neovim-buffer-vs-window-close-commands",
+      "source": "content/articles/neovim-buffer-vs-window-close-commands.md",
+      "title": "Neovim 버퍼와 창: :bd, :only, :qa 구분",
+      "notionPageId": "4402a99d-a03d-81f5-89a4-cf0842f40dfd",
+      "publishedAt": "2026-12-24T04:12:38.646Z",
+      "uploadedAs": "draft"
     }
   ]
 }

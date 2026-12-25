@@ -210,6 +210,24 @@
       "generatedAt": "2026-12-24T04:12:22Z",
       "status": "needs-review",
       "selection": "fallback"
+    },
+    {
+      "sourcePath": "knowledge/web-claude-code-automation-content-uploader.md",
+      "sourceHash": "487cce7adfe6",
+      "slug": "gitignore-negation-directory-pattern",
+      "draftPath": "content/articles/gitignore-negation-directory-pattern.md",
+      "generatedAt": "2026-12-25T04:12:22Z",
+      "status": "needs-review",
+      "selection": "fallback"
+    },
+    {
+      "sourcePath": "knowledge/claude-code-computer-use.md",
+      "sourceHash": "43f21b21c13b",
+      "slug": "claude-code-computer-use-macos",
+      "draftPath": "content/articles/claude-code-computer-use-macos.md",
+      "generatedAt": "2026-12-25T04:12:22Z",
+      "status": "needs-review",
+      "selection": "fallback"
     }
   ]
 }

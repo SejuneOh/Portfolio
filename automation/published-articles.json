@@ -194,6 +194,22 @@
       "notionPageId": "4402a99d-a03d-81f5-89a4-cf0842f40dfd",
       "publishedAt": "2026-12-24T04:12:38.646Z",
       "uploadedAs": "draft"
+    },
+    {
+      "slug": "claude-code-computer-use-macos",
+      "source": "content/articles/claude-code-computer-use-macos.md",
+      "title": "Claude Code Computer Use로 macOS 앱 검증",
+      "notionPageId": "4412a99d-a03d-81dd-bd12-fb6be59640eb",
+      "publishedAt": "2026-12-25T04:12:45.197Z",
+      "uploadedAs": "draft"
+    },
+    {
+      "slug": "gitignore-negation-directory-pattern",
+      "source": "content/articles/gitignore-negation-directory-pattern.md",
+      "title": ".gitignore 예외 규칙(!)이 무시되는 이유",
+      "notionPageId": "4412a99d-a03d-8123-bad6-efb22b2702e0",
+      "publishedAt": "2026-12-25T04:12:46.357Z",
+      "uploadedAs": "draft"
     }
   ]
 }

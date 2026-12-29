@@ -246,6 +246,24 @@
       "generatedAt": "2026-12-28T04:12:09Z",
       "status": "needs-review",
       "selection": "fallback"
+    },
+    {
+      "sourcePath": "decisions/2026-07-06-heurm-p0-게이트-버그-배포산출물-검증-교훈.md",
+      "sourceHash": "d395ebf65bb0",
+      "slug": "vite-build-time-env-deployed-bundle",
+      "draftPath": "content/articles/vite-build-time-env-deployed-bundle.md",
+      "generatedAt": "2026-12-29T04:13:14Z",
+      "status": "needs-review",
+      "selection": "fallback"
+    },
+    {
+      "sourcePath": "decisions/2026-07-08-openai-draft-status-in-table-vs-candidate-table.md",
+      "sourceHash": "f64bf1880739",
+      "slug": "ef-core-enum-default-value-generated-never",
+      "draftPath": "content/articles/ef-core-enum-default-value-generated-never.md",
+      "generatedAt": "2026-12-29T04:13:14Z",
+      "status": "needs-review",
+      "selection": "fallback"
     }
   ]
 }

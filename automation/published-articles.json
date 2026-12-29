@@ -226,6 +226,22 @@
       "notionPageId": "4442a99d-a03d-813a-8ac8-c7e313a35d46",
       "publishedAt": "2026-12-28T04:12:24.907Z",
       "uploadedAs": "draft"
+    },
+    {
+      "slug": "ef-core-enum-default-value-generated-never",
+      "source": "content/articles/ef-core-enum-default-value-generated-never.md",
+      "title": "EF Core enum 상태 컬럼과 HasDefaultValue 함정",
+      "notionPageId": "4452a99d-a03d-810b-9259-ebc027c61490",
+      "publishedAt": "2026-12-29T04:13:43.168Z",
+      "uploadedAs": "draft"
+    },
+    {
+      "slug": "vite-build-time-env-deployed-bundle",
+      "source": "content/articles/vite-build-time-env-deployed-bundle.md",
+      "title": "Vite 빌드타임 환경변수와 배포 결과 확인",
+      "notionPageId": "4452a99d-a03d-8129-8b77-e180ccd4232f",
+      "publishedAt": "2026-12-29T04:13:46.491Z",
+      "uploadedAs": "draft"
     }
   ]
 }

@@ -264,6 +264,24 @@
       "generatedAt": "2026-12-29T04:13:14Z",
       "status": "needs-review",
       "selection": "fallback"
+    },
+    {
+      "sourcePath": "knowledge/ch-v2-register-origin.md",
+      "sourceHash": "3e059700cc49",
+      "slug": "aspnet-core-cors-runtime-origin",
+      "draftPath": "content/articles/aspnet-core-cors-runtime-origin.md",
+      "generatedAt": "2026-12-30T04:12:49Z",
+      "status": "needs-review",
+      "selection": "fallback"
+    },
+    {
+      "sourcePath": "decisions/2026-07-09-d8-openai-draft-검토-발행-관리자-기능.md",
+      "sourceHash": "478ff689bc35",
+      "slug": "rejected-status-instead-of-delete-dedup",
+      "draftPath": "content/articles/rejected-status-instead-of-delete-dedup.md",
+      "generatedAt": "2026-12-30T04:12:49Z",
+      "status": "needs-review",
+      "selection": "fallback"
     }
   ]
 }

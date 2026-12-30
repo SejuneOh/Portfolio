@@ -242,6 +242,22 @@
       "notionPageId": "4452a99d-a03d-8129-8b77-e180ccd4232f",
       "publishedAt": "2026-12-29T04:13:46.491Z",
       "uploadedAs": "draft"
+    },
+    {
+      "slug": "aspnet-core-cors-runtime-origin",
+      "source": "content/articles/aspnet-core-cors-runtime-origin.md",
+      "title": "ASP.NET Core CORS origin 런타임 추가",
+      "notionPageId": "4462a99d-a03d-815c-9a7b-de4604a6d413",
+      "publishedAt": "2026-12-30T04:13:05.224Z",
+      "uploadedAs": "draft"
+    },
+    {
+      "slug": "rejected-status-instead-of-delete-dedup",
+      "source": "content/articles/rejected-status-instead-of-delete-dedup.md",
+      "title": "수집 데이터 거부: DELETE 대신 Rejected 상태",
+      "notionPageId": "4462a99d-a03d-81cd-b903-dc0180546584",
+      "publishedAt": "2026-12-30T04:13:06.424Z",
+      "uploadedAs": "draft"
     }
   ]
 }

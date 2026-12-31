@@ -282,6 +282,24 @@
       "generatedAt": "2026-12-30T04:12:49Z",
       "status": "needs-review",
       "selection": "fallback"
+    },
+    {
+      "sourcePath": "decisions/2026-06-01-omni-deployment-versioning.md",
+      "sourceHash": "52301026f008",
+      "slug": "release-version-single-git-tag-source",
+      "draftPath": "content/articles/release-version-single-git-tag-source.md",
+      "generatedAt": "2026-12-31T04:12:08Z",
+      "status": "needs-review",
+      "selection": "fallback"
+    },
+    {
+      "sourcePath": "decisions/2026-07-09-heurm-106-scraper-model-id-granularity-filter.md",
+      "sourceHash": "15cefbc20464",
+      "slug": "normalize-external-ids-before-dedup",
+      "draftPath": "content/articles/normalize-external-ids-before-dedup.md",
+      "generatedAt": "2026-12-31T04:12:08Z",
+      "status": "needs-review",
+      "selection": "fallback"
     }
   ]
 }

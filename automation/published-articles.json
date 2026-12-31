@@ -258,6 +258,22 @@
       "notionPageId": "4462a99d-a03d-81cd-b903-dc0180546584",
       "publishedAt": "2026-12-30T04:13:06.424Z",
       "uploadedAs": "draft"
+    },
+    {
+      "slug": "normalize-external-ids-before-dedup",
+      "source": "content/articles/normalize-external-ids-before-dedup.md",
+      "title": "외부 ID 정규화와 중복 제거 순서",
+      "notionPageId": "4472a99d-a03d-811d-8e24-cd213e7d0482",
+      "publishedAt": "2026-12-31T04:12:25.003Z",
+      "uploadedAs": "draft"
+    },
+    {
+      "slug": "release-version-single-git-tag-source",
+      "source": "content/articles/release-version-single-git-tag-source.md",
+      "title": "배포 버전을 최신 Git 태그 하나로 통일",
+      "notionPageId": "4472a99d-a03d-8117-b307-e46415956ed2",
+      "publishedAt": "2026-12-31T04:12:26.121Z",
+      "uploadedAs": "draft"
     }
   ]
 }

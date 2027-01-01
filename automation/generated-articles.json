@@ -300,6 +300,24 @@
       "generatedAt": "2026-12-31T04:12:08Z",
       "status": "needs-review",
       "selection": "fallback"
+    },
+    {
+      "sourcePath": "decisions/2026-07-28-price-history-viz-architecture.md",
+      "sourceHash": "a1860046dcd9",
+      "slug": "api-response-extension-vs-new-endpoint",
+      "draftPath": "content/articles/api-response-extension-vs-new-endpoint.md",
+      "generatedAt": "2027-01-01T04:11:56Z",
+      "status": "needs-review",
+      "selection": "fallback"
+    },
+    {
+      "sourcePath": "decisions/2026-07-09-102-anthropic-google-model-launch-extraction.md",
+      "sourceHash": "0638dd2cab2a",
+      "slug": "parser-fallback-value-pollutes-data",
+      "draftPath": "content/articles/parser-fallback-value-pollutes-data.md",
+      "generatedAt": "2027-01-01T04:11:56Z",
+      "status": "needs-review",
+      "selection": "fallback"
     }
   ]
 }

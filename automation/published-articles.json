@@ -274,6 +274,22 @@
       "notionPageId": "4472a99d-a03d-8117-b307-e46415956ed2",
       "publishedAt": "2026-12-31T04:12:26.121Z",
       "uploadedAs": "draft"
+    },
+    {
+      "slug": "api-response-extension-vs-new-endpoint",
+      "source": "content/articles/api-response-extension-vs-new-endpoint.md",
+      "title": "API 응답 확장과 새 엔드포인트 선택 기준",
+      "notionPageId": "4482a99d-a03d-813f-b88d-f204a4667067",
+      "publishedAt": "2027-01-01T04:12:06.881Z",
+      "uploadedAs": "draft"
+    },
+    {
+      "slug": "parser-fallback-value-pollutes-data",
+      "source": "content/articles/parser-fallback-value-pollutes-data.md",
+      "title": "파서의 fallback 기본값이 만드는 오염 데이터",
+      "notionPageId": "4482a99d-a03d-81aa-a121-eb48d920aa89",
+      "publishedAt": "2027-01-01T04:12:08.108Z",
+      "uploadedAs": "draft"
     }
   ]
 }
